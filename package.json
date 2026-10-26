@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@bkuri/rollup-plugin-string": "~1",
-    "@material/mwc-icon-button": "^0.25.3",
+    "@material/mwc-icon-button": "^0.27.0",
     "@polymer/polymer": "^3.3",
     "@rollup/plugin-commonjs": "^21.0.1",
     "@rollup/plugin-image": "~3",
@@ -49,7 +49,7 @@
     "indexeddb-fs": "~1",
     "jsdoc-to-markdown": "~8",
     "license-checker": "~25",
-    "lit": "^2.2.1",
+    "lit": "^3.3.3",
     "markdownlint-cli": "~0",
     "mocha": "~11",
     "mocha-headless-chrome": "~4",

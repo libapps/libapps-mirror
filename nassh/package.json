@@ -42,9 +42,9 @@
     "terser": "~5"
   },
   "dependencies": {
-    "@material/mwc-icon-button": "^0.25.3",
+    "@material/mwc-icon-button": "^0.27.0",
     "asn1js": "~2",
-    "lit": "^2.2.1",
+    "lit": "^3.3.3",
     "pkijs": "~2.1",
     "punycode": "~2",
     "xterm": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/xterm-218287b72c80df1937b8bd387c01984d4ff6b801392b7e7648bc26fb906fd8b2.tar.gz",

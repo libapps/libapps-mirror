@@ -32,10 +32,10 @@
   "node/modules": {
     "crosh": true,
     "hashes": {
-      "sha256": "68c9bac624f418597fb6e2ea1819d3e44b23d013bad33f8d72090940f0727a30"
+      "sha256": "0c0e02b2c812bc2ccff958320153723f35c83db414015fbed4f4aacb4a16a309"
     },
-    "size": "43367996",
-    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/node_modules-68c9bac624f418597fb6e2ea1819d3e44b23d013bad33f8d72090940f0727a30.tar.xz"
+    "size": "42567096",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/node_modules-0c0e02b2c812bc2ccff958320153723f35c83db414015fbed4f4aacb4a16a309.tar.xz"
   },
   "node/win": {
     "hashes": {
