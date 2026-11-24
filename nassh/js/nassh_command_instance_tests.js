@@ -13,6 +13,7 @@ import {
   CommandInstance, isSafeUriNasshOption, isSafeUriSshOption, parseDestination,
   parseURI, postProcessOptions, splitCommandLine, tokenizeOptions,
 } from './nassh_command_instance.js';
+import {WasmSubproc} from './nassh_subproc_wasm.js';
 
 /**
  * Verify parsing of command lines.
@@ -688,5 +689,128 @@ describe('url-updates', () => {
         setup('chrome-extension://id/html/nassh.html#profile-id:6966');
     await instance.connectTo({hostname: '>connections'});
     assert.deepStrictEqual(history.replaced, []);
+  });
+});
+
+/**
+ * Tests for CommandInstance.prototype.reconnect and exit.
+ */
+describe('reconnect-and-exit', () => {
+  const EXPECTED_MOUSE_RESET_SEQ = '\x1b[?9;1000;1002;1003;1006;1016l';
+  const EXPECTED_RECONNECT_RESET_SEQ =
+      `${EXPECTED_MOUSE_RESET_SEQ}\x1b[?1047l\x1b[!p`;
+
+  /**
+   * Create a CommandInstance wired to a fake terminal that records output.
+   *
+   * @param {{isMount: (boolean|undefined),
+   *     onExit: (function(number)|undefined)}=} options
+   * @return {{instance: !CommandInstance, terminal: !hterm.Terminal,
+   *     printed: !Array<string>, connected: !Array<string>,
+   *     overlays: !Array<!Node|string>}}
+   */
+  const setup = ({isMount = false, onExit = undefined} = {}) => {
+    const printed = [];
+    const connected = [];
+    const overlays = [];
+    const fakeTerminal = /** @type {!hterm.Terminal} */ ({
+      interpret: (str) => {
+        printed.push(str);
+      },
+      showOverlay: (msg) => {
+        overlays.push(msg);
+      },
+      hideOverlay: () => {},
+    });
+    const io = new hterm.Terminal.IO(fakeTerminal);
+    fakeTerminal.io = io;
+
+    const instance = new CommandInstance({
+      io,
+      syncStorage: new lib.Storage.Memory(),
+      isMount,
+      onExit,
+    });
+    instance.connectToArgString = async (argstr) => {
+      connected.push(argstr);
+    };
+    return {instance, terminal: fakeTerminal, printed, connected, overlays};
+  };
+
+  it('reconnect resets terminal modes, program state, and reconnects', () => {
+    const {instance, printed, connected} = setup();
+    let terminated = false;
+    instance.program_ = /** @type {!WasmSubproc} */ ({
+      terminate: () => {
+        terminated = true;
+      },
+    });
+    instance.stdoutAcknowledgeCount_ = 42;
+    instance.stderrAcknowledgeCount_ = 7;
+    instance.exited_ = true;
+
+    instance.reconnect('profile-id:1234');
+
+    assert.deepStrictEqual(printed, [EXPECTED_RECONNECT_RESET_SEQ]);
+    assert.isTrue(terminated);
+    assert.isNull(instance.program_);
+    assert.equal(instance.stdoutAcknowledgeCount_, 0);
+    assert.equal(instance.stderrAcknowledgeCount_, 0);
+    assert.isFalse(instance.exited_);
+    assert.deepStrictEqual(connected, ['profile-id:1234']);
+  });
+
+  it('reconnect handles case when no program is running', () => {
+    const {instance, printed, connected} = setup();
+    instance.program_ = null;
+    instance.exited_ = true;
+
+    instance.reconnect('user@example.com');
+
+    assert.deepStrictEqual(printed, [EXPECTED_RECONNECT_RESET_SEQ]);
+    assert.isNull(instance.program_);
+    assert.isFalse(instance.exited_);
+    assert.deepStrictEqual(connected, ['user@example.com']);
+  });
+
+  it('exit disables mouse tracking without leaving alt screen', () => {
+    const {instance, terminal, printed, overlays} = setup();
+    let terminated = false;
+    instance.program_ = /** @type {!WasmSubproc} */ ({
+      terminate: () => {
+        terminated = true;
+      },
+    });
+
+    instance.exit(255, false);
+
+    assert.deepStrictEqual(printed, [EXPECTED_MOUSE_RESET_SEQ]);
+    assert.isTrue(terminated);
+    assert.isNull(instance.program_);
+    assert.isTrue(instance.exited_);
+    assert.equal(overlays.length, 1);
+    assert.notStrictEqual(terminal.io, instance.io);
+
+    // Calling exit() a second time is a no-op.
+    instance.exit(255, false);
+    assert.deepStrictEqual(printed, [EXPECTED_MOUSE_RESET_SEQ]);
+    assert.equal(overlays.length, 1);
+  });
+
+  it('exit does not write terminal reset sequences for mount sessions', () => {
+    let exitCode = null;
+    const {instance, printed, overlays} = setup({
+      isMount: true,
+      onExit: (code) => {
+        exitCode = code;
+      },
+    });
+
+    instance.exit(0, false);
+
+    assert.deepStrictEqual(printed, []);
+    assert.deepStrictEqual(overlays, []);
+    assert.isTrue(instance.exited_);
+    assert.equal(exitCode, 0);
   });
 });

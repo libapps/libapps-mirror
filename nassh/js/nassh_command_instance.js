@@ -167,6 +167,12 @@ export function CommandInstance(argv) {
 const EXIT_INTERNAL_ERROR = -1;
 
 /**
+ * DECRST sequence to disable mouse tracking (9/1000/1002/1003) and SGR mouse
+ * coordinate encodings (1006/1016).
+ */
+const MOUSE_TRACKING_RESET_SEQ = '\x1b[?9;1000;1002;1003;1006;1016l';
+
+/**
  * Start the nassh command.
  *
  * Instance run method invoked by the CommandInstance ctor.
@@ -314,8 +320,11 @@ CommandInstance.prototype.isDevVersion = function() {
  * @param {string} argstr The connection ArgString.
  */
 CommandInstance.prototype.reconnect = function(argstr) {
-  // Terminal reset.
-  this.io.print('\x1b[!p');
+  // Disable mouse tracking/encodings and exit the alternate screen (1047)
+  // before DECSTR, as xterm.js's softReset() does not reset them.  Use 1047l
+  // instead of 1049l so normal-screen reconnects do not restore a stale saved
+  // cursor position.
+  this.io.print(`${MOUSE_TRACKING_RESET_SEQ}\x1b[?1047l\x1b[!p`);
 
   this.terminateProgram_();
 
@@ -1653,6 +1662,11 @@ CommandInstance.prototype.exit = function(code, noReconnect) {
     console.log(localize('DISCONNECT_MESSAGE', [code]));
     return;
   }
+
+  // Disable mouse tracking so the user can select/copy text from the
+  // disconnected session (and mouse motion stops reaching onVTKeystroke),
+  // while leaving any alternate-screen contents visible until reconnect.
+  this.io.print(MOUSE_TRACKING_RESET_SEQ);
 
   const io = this.io.push();
   const container = document.createElement('div');

@@ -320,3 +320,138 @@ describe('A11yButtons', () => {
         [['0% scrolled,\nhello\nworld\n0\n1\n2']]);
   });
 });
+
+describe('xterm.js reset sequences', () => {
+  // Mirrors the reset sequences emitted by nassh's
+  // CommandInstance.prototype.exit() and reconnect().
+  const MOUSE_RESET_SEQ = '\x1b[?9;1000;1002;1003;1006;1016l';
+  const RESET_SEQ = `${MOUSE_RESET_SEQ}\x1b[?1047l\x1b[!p`;
+
+  beforeEach(function() {
+    this.elem = document.createElement('div');
+    this.elem.style.height = '500px';
+    this.elem.style.width = '500px';
+    document.body.appendChild(this.elem);
+
+    this.terminal = new Terminal({cols: 80, rows: 10, allowProposedApi: true});
+    this.terminal.open(this.elem);
+
+    this.write = async (content) => {
+      return new Promise((resolve) => this.terminal.write(content, resolve));
+    };
+  });
+
+  afterEach(function() {
+    this.terminal.dispose();
+    document.body.removeChild(this.elem);
+  });
+
+  it('resets mouse tracking and alt screen while preserving normal buffer',
+     async function() {
+    await this.write('normal line 1\r\nnormal line 2');
+    await this.write('\x1b[?1049h\x1b[?1003h\x1b[?1006halt screen');
+
+    assert.equal(this.terminal.modes.mouseTrackingMode, 'any');
+    assert.strictEqual(
+        this.terminal.buffer.active,
+        this.terminal.buffer.alternate);
+
+    // DECSTR alone does not reset mouse tracking or exit the alternate screen.
+    await this.write('\x1b[!p');
+    assert.equal(this.terminal.modes.mouseTrackingMode, 'any');
+    assert.strictEqual(
+        this.terminal.buffer.active,
+        this.terminal.buffer.alternate);
+
+    // Explicit DECRST + DECSTR restores normal buffer and disables tracking.
+    await this.write(RESET_SEQ);
+    assert.equal(this.terminal.modes.mouseTrackingMode, 'none');
+    assert.strictEqual(
+        this.terminal.buffer.active,
+        this.terminal.buffer.normal);
+    assert.equal(
+        this.terminal.buffer.normal.getLine(0).translateToString(true),
+        'normal line 1');
+    assert.equal(
+        this.terminal.buffer.normal.getLine(1).translateToString(true),
+        'normal line 2');
+  });
+
+  it('resets all xterm.js mouse tracking protocols and encodings',
+     async function() {
+    const reports = [];
+    this.terminal.onData((data) => {
+      reports.push(data);
+    });
+
+    const modes = [
+      ['\x1b[?9h', 'x10', null],
+      ['\x1b[?1000h', 'vt200', null],
+      ['\x1b[?1002h\x1b[?1006h', 'drag', 1006],
+      ['\x1b[?1003h\x1b[?1016h', 'any', 1016],
+    ];
+
+    for (const [enableSeq, expectedMode, encodingMode] of modes) {
+      await this.write(enableSeq);
+      assert.equal(this.terminal.modes.mouseTrackingMode, expectedMode);
+
+      if (encodingMode !== null) {
+        reports.length = 0;
+        await this.write(`\x1b[?${encodingMode}$p`);
+        assert.deepEqual(reports, [`\x1b[?${encodingMode};1$y`]);
+      }
+
+      await this.write(RESET_SEQ);
+      assert.equal(this.terminal.modes.mouseTrackingMode, 'none');
+
+      if (encodingMode !== null) {
+        reports.length = 0;
+        await this.write(`\x1b[?${encodingMode}$p`);
+        assert.deepEqual(reports, [`\x1b[?${encodingMode};2$y`]);
+      }
+    }
+  });
+
+  it('preserves cursor position on normal buffer when alt screen is inactive',
+     async function() {
+    await this.write('line 1\r\nline 2');
+    assert.strictEqual(
+        this.terminal.buffer.active,
+        this.terminal.buffer.normal);
+    assert.equal(this.terminal.buffer.normal.cursorX, 6);
+    assert.equal(this.terminal.buffer.normal.cursorY, 1);
+
+    await this.write(RESET_SEQ);
+
+    assert.strictEqual(
+        this.terminal.buffer.active,
+        this.terminal.buffer.normal);
+    assert.equal(this.terminal.buffer.normal.cursorX, 6);
+    assert.equal(this.terminal.buffer.normal.cursorY, 1);
+    assert.equal(
+        this.terminal.buffer.normal.getLine(0).translateToString(true),
+        'line 1');
+    assert.equal(
+        this.terminal.buffer.normal.getLine(1).translateToString(true),
+        'line 2');
+  });
+
+  it('mouse-only reset disables tracking while keeping alt screen active',
+     async function() {
+    await this.write('\x1b[?1049h\x1b[?1003h\x1b[?1006halt content');
+    assert.equal(this.terminal.modes.mouseTrackingMode, 'any');
+    assert.strictEqual(
+        this.terminal.buffer.active,
+        this.terminal.buffer.alternate);
+
+    await this.write(MOUSE_RESET_SEQ);
+
+    assert.equal(this.terminal.modes.mouseTrackingMode, 'none');
+    assert.strictEqual(
+        this.terminal.buffer.active,
+        this.terminal.buffer.alternate);
+    assert.equal(
+        this.terminal.buffer.alternate.getLine(0).translateToString(true),
+        'alt content');
+  });
+});
