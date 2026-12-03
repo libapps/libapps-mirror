@@ -405,9 +405,9 @@ def main(argv):
     cjk_db = load_east_asian()
 
     tables = (
-        ("hterm.wc.combining", js_dumps(gen_combining(uni_db, prop_db))),
-        ("hterm.wc.unambiguous", js_dumps(gen_east_asian(cjk_db))),
-        ("hterm.wc.ambiguous", js_dumps(gen_east_asian_ambiguous(cjk_db))),
+        ("const combining", js_dumps(gen_combining(uni_db, prop_db))),
+        ("const unambiguous", js_dumps(gen_east_asian(cjk_db))),
+        ("const ambiguous", js_dumps(gen_east_asian_ambiguous(cjk_db))),
     )
 
     if opts.action == "print":

@@ -4,6 +4,7 @@
 
 import {lib} from '../../libdot/index.js';
 
+import * as wc from '../third_party/wcwidth/wc.js';
 import {hterm} from './hterm.js';
 
 /**
@@ -483,7 +484,7 @@ hterm.Terminal.prototype.setProfile = function(
     },
 
     'east-asian-ambiguous-as-two-column': (v) => {
-      hterm.wc.regardCjkAmbiguous = v;
+      wc.setRegardCjkAmbiguous(!!v);
     },
 
     'enable-8-bit-control': (v) => {
@@ -2188,7 +2189,7 @@ hterm.Terminal.prototype.print = function(str) {
 
   let startOffset = 0;
 
-  let strWidth = hterm.wc.strWidth(str);
+  let strWidth = wc.strWidth(str);
   // Fun edge case: If the string only contains zero width codepoints (like
   // combining characters), we make sure to iterate at least once below.
   if (strWidth == 0 && str) {
@@ -2214,11 +2215,11 @@ hterm.Terminal.prototype.print = function(str) {
       // If the string overflowed the line but wraparound is off, then the
       // last printed character should be the last of the string.
       // TODO: This will add to our problems with multibyte UTF-16 characters.
-      substr = hterm.wc.substr(str, startOffset, count - 1) +
-          hterm.wc.substr(str, strWidth - 1);
+      substr = wc.substr(str, startOffset, count - 1) +
+          wc.substr(str, strWidth - 1);
       count = strWidth;
     } else {
-      substr = hterm.wc.substr(str, startOffset, count);
+      substr = wc.substr(str, startOffset, count);
     }
 
     const tokens = hterm.TextAttributes.splitWidecharString(substr);
@@ -3658,7 +3659,7 @@ hterm.Terminal.prototype.getSelectionText = function() {
 
   // Start offset measures from the beginning of the line.
   let startOffset =
-      hterm.wc.strWidth(node.textContent.slice(0, selection.startOffset));
+      wc.strWidth(node.textContent.slice(0, selection.startOffset));
 
   if (node.nodeName != 'X-ROW') {
     // If the selection doesn't start on an x-row node, then it must be
@@ -3681,7 +3682,7 @@ hterm.Terminal.prototype.getSelectionText = function() {
   // End offset measures from the end of the line.
   let endOffset =
       hterm.TextAttributes.nodeWidth(node) -
-      hterm.wc.strWidth(node.textContent.slice(0, selection.endOffset));
+      wc.strWidth(node.textContent.slice(0, selection.endOffset));
 
   if (node.nodeName != 'X-ROW') {
     // If the selection doesn't end on an x-row node, then it must be
@@ -3701,7 +3702,7 @@ hterm.Terminal.prototype.getSelectionText = function() {
 
   const rv = this.getRowsText(selection.startRow.rowIndex,
                               selection.endRow.rowIndex + 1);
-  return hterm.wc.substring(rv, startOffset, hterm.wc.strWidth(rv) - endOffset);
+  return wc.substring(rv, startOffset, wc.strWidth(rv) - endOffset);
 };
 
 /**
