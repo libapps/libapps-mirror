@@ -17,17 +17,17 @@
   "node/linux": {
     "crosh": true,
     "hashes": {
-      "sha256": "bdea62a6857735d62165ec97242d79a693564c72d551890c4d009d2355abf14c"
+      "sha256": "17abfaa0adf2423b4498a546f9ed290adec36915c15fea362219d82f5438415e"
     },
-    "size": "53566970",
-    "url": "https://storage.googleapis.com/chromium-nodejs/744e6926ffdd4a4fb2080ae2b9ce4575490261e7"
+    "size": "60281298",
+    "url": "https://storage.googleapis.com/chromium-nodejs/4ed1feeeaab164c5be794cc58f6ba87a50e8718a"
   },
   "node/mac": {
     "hashes": {
-      "sha256": "a25cd3ef35d8b4b5a59498a5a62b5b12cc271dc420ee809abaa76110d12c156e"
+      "sha256": "d19f5b0f3224039927dd89224518f2e378f4711931bdcb2f46da7bcf9bd6e013"
     },
-    "size": "49563652",
-    "url": "https://storage.googleapis.com/chromium-nodejs/9202c05a8e7c67cb2bb2fec1e50fb6188d26f281"
+    "size": "57111242",
+    "url": "https://storage.googleapis.com/chromium-nodejs/cace863b740ceca437e562e6e3fba834ed874c02"
   },
   "node/modules": {
     "crosh": true,
@@ -39,9 +39,9 @@
   },
   "node/win": {
     "hashes": {
-      "sha256": "2ffe3acc0458fdde999f50d11809bbe7c9b7ef204dcf17094e325d26ace101d8"
+      "sha256": "f5109dc868ec38703ad8f305e0aceece717cb60d4889873f434017af4e96cccb"
     },
-    "size": "89935872",
-    "url": "https://storage.googleapis.com/chromium-nodejs/2f710ced2db2beb7c3debf6097196c35ee5adb74"
+    "size": "100089160",
+    "url": "https://storage.googleapis.com/chromium-nodejs/19370023d7e412494ed63dd3977e5c600d8b4fb7"
   }
 }
