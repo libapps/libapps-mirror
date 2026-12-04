@@ -34,10 +34,7 @@ def filter_known_files(paths: list[Path]) -> list[Path]:
     for path in paths:
         path = Path(path)
 
-        if "third_party" in path.parts:
-            # Ignore code we didn't author.
-            continue
-        elif path.suffix[1:] in EXTENSIONS:
+        if path.suffix[1:] in EXTENSIONS:
             ret += [path]
 
     return [str(x) for x in ret]
