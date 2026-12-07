@@ -42,11 +42,8 @@ HOME = OUTPUT / "home"
 # Where we save shared libs and headers.
 SYSROOT = OUTPUT / "sysroot"
 
-# Base path to our source mirror.
-SRC_URI_MIRROR = (
-    "https://commondatastorage.googleapis.com/"
-    "chromeos-localmirror/secureshell"
-)
+# Manifest of files to fetch.
+FETCH_MANIFEST = DIR / "fetch.json"
 
 
 # Number of jobs for parallel operations.
@@ -86,16 +83,6 @@ def get_mandoc_cmd(p: str) -> list[str]:
         "-O",
         "man=%N.%S.html,style=mandoc.css",
     ]
-
-
-def fetch(uri=None, name=None):
-    """Download |uri| into DISTDIR as |name|."""
-    if uri is None:
-        uri = "/".join((SRC_URI_MIRROR, name))
-    if name is None:
-        name = os.path.basename(uri)
-
-    libdot.fetch(uri, DISTDIR / name)
 
 
 def stamp_name(workdir, phase, unique):
@@ -360,10 +347,15 @@ def _toolchain_wasm_env(target: str) -> dict:
 
 def default_src_unpack(metadata):
     """Default src_unpack phase."""
+    manifest = libdot.ArtifactManifest.from_file(FETCH_MANIFEST)
     for archive in metadata["archives"]:
         name = archive % metadata
-        fetch(name=name)
-        unpack(name, workdir=metadata["workdir"])
+        spec = manifest[name]
+        if not spec:
+            raise ValueError(f"{FETCH_MANIFEST}: Unable to locate '{name}'")
+        filename = spec.url.rsplit("/", 1)[-1]
+        libdot.fetch_manifest_spec(spec, DISTDIR / filename)
+        unpack(filename, workdir=metadata["workdir"])
 
 
 def default_src_prepare(metadata):

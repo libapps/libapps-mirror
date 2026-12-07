@@ -16,7 +16,7 @@ sys.path.insert(0, str(FILESDIR.parent.parent / "bin"))
 import ssh_client  # pylint: disable=wrong-import-position
 
 
-ARCHIVES = ("%(p)s.tar.gz",)
+ARCHIVES = ("%(PN)s",)
 PATCHES = (
     "openssl-1.1.1w-wasm-configure.patch",
     "openssl-1.1.1w-wasm-random.patch",

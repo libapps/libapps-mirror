@@ -16,7 +16,7 @@ sys.path.insert(0, str(FILESDIR.parent.parent / "bin"))
 import ssh_client  # pylint: disable=wrong-import-position
 
 
-ARCHIVES = ("%(pn)s-cpp-%(PV)s.tar.gz",)
+ARCHIVES = ("%(PN)s",)
 PATCHES = ("%(pn)s-no-gtest.patch",)
 
 

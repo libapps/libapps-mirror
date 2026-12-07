@@ -14,7 +14,7 @@ sys.path.insert(0, str(FILESDIR.parent.parent / "bin"))
 import ssh_client  # pylint: disable=wrong-import-position
 
 
-ARCHIVES = ("%(PN)s-v%(PV)s-x86_64-linux.tar.xz",)
+ARCHIVES = ("%(PN)s/linux",)
 S = "%(workdir)s/%(PN)s-v%(PV)s-x86_64-linux"
 
 

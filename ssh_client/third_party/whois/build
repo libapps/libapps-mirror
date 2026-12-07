@@ -14,7 +14,7 @@ sys.path.insert(0, str(FILESDIR.parent.parent / "bin"))
 import ssh_client  # pylint: disable=wrong-import-position
 
 
-ARCHIVES = ("%(p)s.tar.gz",)
+ARCHIVES = ("%(PN)s",)
 
 
 def src_configure(_metadata):

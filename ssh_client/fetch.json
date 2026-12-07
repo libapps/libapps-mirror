@@ -1,0 +1,304 @@
+{
+  "_version": "0",
+  "binaryen/linux": {
+    "hashes": {
+      "sha256": "7c3bc16599c8274a04d34a504fe4be2047884f900e0e2da2f6fb9cd667183be4"
+    },
+    "size": "106809634",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/binaryen-version_125-x86_64-linux.tar.gz"
+  },
+  "gnuconfig": {
+    "hashes": {
+      "sha256": "2b4e58e4a1b191a662a13c99d55a8d4c8e58f44777fa62f933a68c0961b593f8"
+    },
+    "size": "58538",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/gnuconfig-20190804.tar.bz2"
+  },
+  "ldns": {
+    "hashes": {
+      "sha256": "838b907594baaff1cd767e95466a7745998ae64bc74be038dccc62e2de2e4247"
+    },
+    "size": "1301058",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/ldns-1.8.4.tar.gz"
+  },
+  "libssh": {
+    "hashes": {
+      "sha256": "7d8a1361bb094ec3f511964e78a5a4dba689b5986e112afabe4f4d0d6c6125c3"
+    },
+    "size": "622776",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/libssh-0.11.3.tar.xz"
+  },
+  "mandoc": {
+    "hashes": {
+      "sha256": "8bf0d570f01e70a6e124884088870cbed7537f36328d512909eb10cd53179d9c"
+    },
+    "size": "697150",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/mandoc-1.14.6.tar.gz"
+  },
+  "mosh": {
+    "hashes": {
+      "sha256": "d93ec9b2b0a012f59c4b8d5902b8a70b45db01e32c7c1ef7e5acd84ecebbb95f"
+    },
+    "size": "399624",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/mosh-1.4.0.tar.gz"
+  },
+  "ncurses": {
+    "hashes": {
+      "sha256": "aa057eeeb4a14d470101eff4597d5833dcef5965331be3528c08d99cebaa0d17"
+    },
+    "size": "3365395",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/ncurses-6.1.tar.gz"
+  },
+  "openssh/10.0p2": {
+    "hashes": {
+      "sha256": "021a2e709a0edf4250b1256bd5a9e500411a90dddabea830ed59cef90eb9d85c"
+    },
+    "size": "1972675",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-10.0p2.tar.gz"
+  },
+  "openssh/10.1p1": {
+    "hashes": {
+      "sha256": "b9fc7a2b82579467a6f2f43e4a81c8e1dfda614ddb4f9b255aafd7020bbf0758"
+    },
+    "size": "1972831",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-10.1p1.tar.gz"
+  },
+  "openssh/10.2p1": {
+    "hashes": {
+      "sha256": "ccc42c0419937959263fa1dbd16dafc18c56b984c03562d2937ce56a60f798b2"
+    },
+    "size": "1974519",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-10.2p1.tar.gz"
+  },
+  "openssh/10.3p1": {
+    "hashes": {
+      "sha256": "56682a36bb92dcf4b4f016fd8ec8e74059b79a8de25c15d670d731e7d18e45f4"
+    },
+    "size": "2007369",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-10.3p1.tar.gz"
+  },
+  "openssh/10.4p1": {
+    "hashes": {
+      "sha256": "ef6026dd2aea8d56059638d5d3262902c892ceba9f88395835e0d06d3fb63238"
+    },
+    "size": "2321796",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-10.4p1.tar.gz"
+  },
+  "openssh/10.5p1": {
+    "hashes": {
+      "sha256": "d44d28a839ea9daf969cc69150fde59910b2b39361dad81a3bd6cbd19218db11"
+    },
+    "size": "2333659",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-10.5p1.tar.gz"
+  },
+  "openssh/10.6p2": {
+    "hashes": {
+      "sha256": "9ae44872090cf2f06b3cf9ff147e7f16f309671340763ed2f99248398ae29d5b"
+    },
+    "size": "2355372",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-10.6p2.tar.gz"
+  },
+  "openssh/7.8p1": {
+    "hashes": {
+      "sha256": "1a484bb15152c183bb2514e112aa30dd34138c3cfb032eee5490a66c507144ca"
+    },
+    "size": "1548026",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-7.8p1.tar.gz"
+  },
+  "openssh/7.9p1": {
+    "hashes": {
+      "sha256": "6b4b3ba2253d84ed3771c8050728d597c91cfce898713beb7b64a305b6f11aad"
+    },
+    "size": "1565384",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-7.9p1.tar.gz"
+  },
+  "openssh/8.0p1": {
+    "hashes": {
+      "sha256": "bd943879e69498e8031eb6b7f44d08cdc37d59a7ab689aa0b437320c3481fd68"
+    },
+    "size": "1597697",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-8.0p1.tar.gz"
+  },
+  "openssh/8.1p1": {
+    "hashes": {
+      "sha256": "02f5dbef3835d0753556f973cd57b4c19b6b1f6cd24c03445e23ac77ca1b93ff"
+    },
+    "size": "1625894",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-8.1p1.tar.gz"
+  },
+  "openssh/8.2p1": {
+    "hashes": {
+      "sha256": "43925151e6cf6cee1450190c0e9af4dc36b41c12737619edff8bcebdff64e671"
+    },
+    "size": "1701197",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-8.2p1.tar.gz"
+  },
+  "openssh/8.3p1": {
+    "hashes": {
+      "sha256": "f2befbe0472fe7eb75d23340eb17531cb6b3aac24075e2066b41f814e12387b2"
+    },
+    "size": "1706358",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-8.3p1.tar.gz"
+  },
+  "openssh/8.4p1": {
+    "hashes": {
+      "sha256": "5a01d22e407eb1c05ba8a8f7c654d388a13e9f226e4ed33bd38748dafa1d2b24"
+    },
+    "size": "1742201",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-8.4p1.tar.gz"
+  },
+  "openssh/8.5p1": {
+    "hashes": {
+      "sha256": "f52f3f41d429aa9918e38cf200af225ccdd8e66f052da572870c89737646ec25"
+    },
+    "size": "1779733",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-8.5p1.tar.gz"
+  },
+  "openssh/8.6p1": {
+    "hashes": {
+      "sha256": "c3e6e4da1621762c850d03b47eed1e48dff4cc9608ddeb547202a234df8ed7ae"
+    },
+    "size": "1786328",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-8.6p1.tar.gz"
+  },
+  "openssh/8.7p1": {
+    "hashes": {
+      "sha256": "7ca34b8bb24ae9e50f33792b7091b3841d7e1b440ff57bc9fabddf01e2ed1e24"
+    },
+    "size": "1814595",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-8.7p1.tar.gz"
+  },
+  "openssh/8.8p1": {
+    "hashes": {
+      "sha256": "4590890ea9bb9ace4f71ae331785a3a5823232435161960ed5fc86588f331fe9"
+    },
+    "size": "1815060",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-8.8p1.tar.gz"
+  },
+  "openssh/8.9p1": {
+    "hashes": {
+      "sha256": "fd497654b7ab1686dac672fb83dfb4ba4096e8b5ffcdaccd262380ae58bec5e7"
+    },
+    "size": "1820282",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-8.9p1.tar.gz"
+  },
+  "openssh/9.0p1": {
+    "hashes": {
+      "sha256": "03974302161e9ecce32153cfa10012f1e65c8f3750f573a73ab1befd5972a28a"
+    },
+    "size": "1822183",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-9.0p1.tar.gz"
+  },
+  "openssh/9.1p1": {
+    "hashes": {
+      "sha256": "19f85009c7e3e23787f0236fbb1578392ab4d4bf9f8ec5fe6bc1cd7e8bfdd288"
+    },
+    "size": "1838747",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-9.1p1.tar.gz"
+  },
+  "openssh/9.2p1": {
+    "hashes": {
+      "sha256": "3f66dbf1655fb45f50e1c56da62ab01218c228807b21338d634ebcdf9d71cf46"
+    },
+    "size": "1852380",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-9.2p1.tar.gz"
+  },
+  "openssh/9.3p2": {
+    "hashes": {
+      "sha256": "200ebe147f6cb3f101fd0cdf9e02442af7ddca298dffd9f456878e7ccac676e8"
+    },
+    "size": "1835850",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-9.3p2.tar.gz"
+  },
+  "openssh/9.4p1": {
+    "hashes": {
+      "sha256": "3608fd9088db2163ceb3e600c85ab79d0de3d221e59192ea1923e23263866a85"
+    },
+    "size": "1845094",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-9.4p1.tar.gz"
+  },
+  "openssh/9.5p1": {
+    "hashes": {
+      "sha256": "f026e7b79ba7fb540f75182af96dc8a8f1db395f922bbc9f6ca603672686086b"
+    },
+    "size": "1843001",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-9.5p1.tar.gz"
+  },
+  "openssh/9.6p1": {
+    "hashes": {
+      "sha256": "910211c07255a8c5ad654391b40ee59800710dd8119dd5362de09385aa7a777c"
+    },
+    "size": "1857862",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-9.6p1.tar.gz"
+  },
+  "openssh/9.7p1": {
+    "hashes": {
+      "sha256": "490426f766d82a2763fcacd8d83ea3d70798750c7bd2aff2e57dc5660f773ffd"
+    },
+    "size": "1848766",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-9.7p1.tar.gz"
+  },
+  "openssh/9.8p1": {
+    "hashes": {
+      "sha256": "dd8bd002a379b5d499dfb050dd1fa9af8029e80461f4bb6c523c49973f5a39f3"
+    },
+    "size": "1910393",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-9.8p1.tar.gz"
+  },
+  "openssh/9.9p2": {
+    "hashes": {
+      "sha256": "91aadb603e08cc285eddf965e1199d02585fa94d994d6cae5b41e1721e215673"
+    },
+    "size": "1944499",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-9.9p2.tar.gz"
+  },
+  "openssl": {
+    "hashes": {
+      "sha256": "cf3098950cb4d853ad95c0841f1f9c6d3dc102dccfcacd521d93925208b76ac8"
+    },
+    "size": "9893384",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssl-1.1.1w.tar.gz"
+  },
+  "protobuf": {
+    "hashes": {
+      "sha256": "e51cc8fc496f893e2a48beb417730ab6cbcb251142ad8b2cd1951faa5c76fe3d"
+    },
+    "size": "4855826",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/protobuf-cpp-3.20.3.tar.gz"
+  },
+  "wabt/linux": {
+    "hashes": {
+      "sha256": "cfc675dc9b663d9adc8c75d982c1ba29f661448a2e026a67e71fe3f76a3e09f3"
+    },
+    "size": "4874635",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/wabt-1.0.37-ubuntu-20.04.tar.gz"
+  },
+  "wasi-sdk/linux": {
+    "hashes": {
+      "sha256": "0ba8b5bfaeb2adf3f29bab5841d76cf5318ab8e1642ea195f88baba1abd47bce"
+    },
+    "size": "193563606",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/wasi-sdk-33.0-x86_64-linux.tar.gz"
+  },
+  "wasmtime/linux": {
+    "hashes": {
+      "sha256": "e32ad7d1e7bb70f5e9ad3128967fba6b32ebcc003332ba6c5276558ab2e4a864"
+    },
+    "size": "3749376",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/wasmtime-v0.20.0-x86_64-linux.tar.xz"
+  },
+  "whois": {
+    "hashes": {
+      "sha256": "e7674972682d805488198c3345be3f1faddf94656cd0d24876826cd802ddd86c"
+    },
+    "size": "109648",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/whois-5.5.20.tar.gz"
+  },
+  "zlib": {
+    "hashes": {
+      "sha256": "d7a0654783a4da529d1bb793b7ad9c3318020af77667bcae35f95d0e42a792f3"
+    },
+    "size": "1320064",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/zlib-1.3.2.tar.xz"
+  }
+}
