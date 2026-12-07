@@ -208,20 +208,17 @@ CommandInstance.prototype.run = async function() {
     await probePromise;
     onFileSystemFound();
 
-    this.localPrefs_.readStorage().then(() => {
-      this.localPrefs_.syncProfiles(this.prefs_);
+    await this.localPrefs_.readStorage();
+    this.localPrefs_.syncProfiles(this.prefs_);
 
-      // updateWindowDimensions_ uses chrome.windows.getCurrent.
-      if (!globalThis.chrome?.windows?.getCurrent) {
-        return;
-      }
-
+    // updateWindowDimensions_ uses chrome.windows.getCurrent.
+    if (globalThis.chrome?.windows?.getCurrent) {
       const updater = this.updateWindowDimensions_.bind(this);
       globalThis.addEventListener('resize', updater);
       // Window doesn't offer a 'move' event, and blur/resize don't seem to
       // work.  Listening for mouseout should be low enough overhead.
       globalThis.addEventListener('mouseout', updater);
-    });
+    }
   });
 
   const showWelcome = () => {
