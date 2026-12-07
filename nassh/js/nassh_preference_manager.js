@@ -184,6 +184,11 @@ export class LocalPreferenceManager extends lib.PreferenceManager {
        * or denied (false). Null if user has not been prompted.
        */
       ['goog-metrics-reporter-permission', null],
+
+      /**
+       * List of known/trusted proxy hosts.
+       */
+      ['known-proxy-hosts', []],
     ]);
 
     this.defineChildren('profile-ids', function(parent, id) {

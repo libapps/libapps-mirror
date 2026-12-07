@@ -55,6 +55,7 @@ import {SshPolicy} from './ssh_policy.js';
  *   mountOptions: (!chrome.fileSystemProvider.MountOptions|undefined),
  *   sshClientVersion: (string|undefined),
  *   onExit: (function(number)|undefined),
+ *   localStorage: (!lib.Storage|undefined),
  *   sessionStorage: (!lib.Storage|undefined),
  *   syncStorage: (!lib.Storage),
  *   terminalLocation: (!Location|undefined),
@@ -154,7 +155,7 @@ export function CommandInstance(argv) {
 
   // Root preference managers.
   this.prefs_ = new PreferenceManager(this.syncStorage);
-  this.localPrefs_ = new LocalPreferenceManager();
+  this.localPrefs_ = new LocalPreferenceManager(argv.localStorage);
 
   // Prevent us from reporting an exit twice.
   this.exited_ = false;
@@ -206,10 +207,12 @@ CommandInstance.prototype.run = async function() {
 
     // Wait for the probing results before we connect to a remote.
     await probePromise;
-    onFileSystemFound();
 
+    // Sync local prefs before connecting.
     await this.localPrefs_.readStorage();
     this.localPrefs_.syncProfiles(this.prefs_);
+
+    onFileSystemFound();
 
     // updateWindowDimensions_ uses chrome.windows.getCurrent.
     if (globalThis.chrome?.windows?.getCurrent) {
@@ -484,6 +487,8 @@ CommandInstance.prototype.commonProfileSetup_ = async function(profileID) {
  */
 CommandInstance.prototype.prefsToConnectParams_ = function(prefs) {
   return {
+    // Mark this object as coming from the user's saved profile.
+    fromProfile: true,
     command: prefs.get('app'),  // TODO: "app"
     username: prefs.get('username'),
     hostname: prefs.get('hostname'),
@@ -1036,6 +1041,11 @@ CommandInstance.prototype.connectTo = async function(params, finalize) {
     this.exit(EXIT_INTERNAL_ERROR, true);
     return;
   }
+  // If the params came from the user's saved profile, automatically trust any
+  // configured proxy-host they configured.
+  if (params.fromProfile && options['--proxy-host']) {
+    addKnownProxyHost(this.localPrefs_, options['--proxy-host']);
+  }
 
   let /** @type {!Object<string, string>} */ userOptions = {};
   try {
@@ -1059,6 +1069,10 @@ CommandInstance.prototype.connectTo = async function(params, finalize) {
   options =
       postProcessOptions(options, params.hostname, params.username,
                          this.isMount);
+  // If the --config setup a default proxy host, trust it automatically.
+  if (options['default-proxy-host']) {
+    addKnownProxyHost(this.localPrefs_, options['default-proxy-host']);
+  }
 
   // Merge ssh options from the ssh:// URI that we believe are safe.
   params.userSshArgs = [];
@@ -1097,6 +1111,13 @@ CommandInstance.prototype.connectTo = async function(params, finalize) {
     if (WasshSockets.ChromeUdpSocket.isSupported() &&
         WasshSockets.WebUdpSocket.isSupported()) {
       delete chrome.sockets?.udp;
+    }
+  }
+
+  if (options['--proxy-host']) {
+    if (!await this.promptForProxyHost_(options['--proxy-host'])) {
+      this.exit(EXIT_INTERNAL_ERROR, false);
+      return;
     }
   }
 
@@ -1168,6 +1189,93 @@ CommandInstance.prototype.connectTo = async function(params, finalize) {
     } else {
       return this.connectToFinalize_(params, options);
     }
+  });
+};
+
+/**
+ * Add a proxy host to the known-proxy-hosts local preference if not present.
+ *
+ * @param {!LocalPreferenceManager} localPrefs Local preferences manager.
+ * @param {string} host The proxy host to trust.
+ */
+function addKnownProxyHost(localPrefs, host) {
+  const knownHosts = /** @type {!Array<string>} */ (
+      localPrefs.get('known-proxy-hosts'));
+  if (!knownHosts.includes(host)) {
+    knownHosts.push(host);
+    localPrefs.set('known-proxy-hosts', knownHosts);
+  }
+}
+
+/**
+ * Prompt the user whether they trust a proxy host.
+ *
+ * @param {string} host The proxy host to check.
+ * @return {!Promise<boolean>} True if the host is trusted.
+ */
+CommandInstance.prototype.promptForProxyHost_ = async function(host) {
+  await this.localPrefs_.readStorage();
+  const knownHosts = /** @type {!Array<string>} */ (
+      this.localPrefs_.get('known-proxy-hosts'));
+  if (knownHosts.includes(host)) {
+    return true;
+  }
+
+  const io = this.io.push();
+
+  const container = document.createElement('div');
+  const prompt = document.createElement('p');
+  prompt.style.textAlign = 'center';
+  prompt.style.whiteSpace = 'pre-line';
+  prompt.textContent = localize('RELAY_TRUST_PROMPT', [host]);
+  container.appendChild(prompt);
+
+  const okButton = document.createElement('button');
+  okButton.style.marginRight = '1em';
+  okButton.textContent = localize('OK_BUTTON_LABEL');
+
+  const cancelButton = document.createElement('button');
+  cancelButton.style.marginLeft = '1em';
+  cancelButton.textContent = localize('CANCEL_BUTTON_LABEL');
+
+  const buttonContainer = document.createElement('div');
+  buttonContainer.style.width = 'fit-content';
+  buttonContainer.style.margin = '0 auto';
+  buttonContainer.appendChild(okButton);
+  buttonContainer.appendChild(cancelButton);
+  container.appendChild(buttonContainer);
+
+  io.showOverlay(container, null);
+  return new Promise((resolve) => {
+    const accept = () => {
+      addKnownProxyHost(this.localPrefs_, host);
+      io.hideOverlay();
+      io.pop();
+      resolve(true);
+    };
+    const reject = () => {
+      io.hideOverlay();
+      io.pop();
+      resolve(false);
+    };
+
+    okButton.addEventListener('click', accept);
+    cancelButton.addEventListener('click', reject);
+
+    io.onVTKeystroke = (string) => {
+      const ch = string.toLowerCase();
+      switch (ch) {
+        case 'o':
+        case 'y':
+          accept();
+          break;
+        case 'c':
+        case 'n':
+        case '\x1b': // ESC
+          reject();
+          break;
+      }
+    };
   });
 };
 
@@ -1445,6 +1553,7 @@ export function postProcessOptions(options, hostname, username, isMount) {
 
     rv = Object.assign({
       'auth-agent-forward': forwardAgent,
+      'default-proxy-host': proxyHost,
       '--proxy-host': proxyHost,
       '--proxy-host-fallback': proxyHostFallback,
       '--proxy-port': '443',

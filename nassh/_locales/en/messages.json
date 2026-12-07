@@ -1995,6 +1995,16 @@
 		"description": "Displayed in a text overlay when we experience an error talking to the relay server (which is like a web proxy for connections).",
 		"message": "Retrying..."
 	},
+	"RELAY_TRUST_PROMPT": {
+		"description": "Displayed in a text overlay when connecting through an unknown relay server (which is like a web proxy for connections) to ask the user to confirm whether they trust the host. Shown with 'OK' and 'Cancel' buttons (OK_BUTTON_LABEL and CANCEL_BUTTON_LABEL).",
+		"message": "The authenticity of relay server '$HOST$' can't be established.\nDo you want to use this server?",
+		"placeholders": {
+			"HOST": {
+				"content": "$1",
+				"example": "proxy.example.com"
+			}
+		}
+	},
 	"REMOVE_LABEL": {
 		"description": "The label for the remove button. The remove button is used for the background image to remove any current image.",
 		"message": "Remove"

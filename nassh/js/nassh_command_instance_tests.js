@@ -9,6 +9,7 @@
 import {lib} from '../../libdot/index.js';
 import {hterm} from '../../hterm/index.js';
 
+import {localize} from './nassh.js';
 import {
   CommandInstance, isSafeUriNasshOption, isSafeUriSshOption, parseDestination,
   parseURI, postProcessOptions, splitCommandLine, tokenizeOptions,
@@ -813,4 +814,194 @@ describe('reconnect-and-exit', () => {
     assert.isTrue(instance.exited_);
     assert.equal(exitCode, 0);
   });
+});
+
+/**
+ * Tests for proxy-host trust prompting.
+ */
+describe('proxy-host-prompt', () => {
+  /**
+   * Create a CommandInstance with mock terminal overlay & memory storage.
+   *
+   * @return {{
+   *   instance: !CommandInstance,
+   *   getOverlay: function(): (?Node|string),
+   *   getExitCode: function(): ?number,
+   * }}
+   */
+  const setup = () => {
+    let overlayNode = null;
+    let exitCode = null;
+    const location = new MockLocation(
+        'chrome-extension://id/html/nassh.html#profile-id:6966');
+    const history = new MockHistory(location);
+    const terminal = /** @type {!hterm.Terminal} */ ({
+      interpret: () => {},
+      showOverlay: (node) => {
+        overlayNode = node;
+      },
+      hideOverlay: () => {
+        overlayNode = null;
+      },
+    });
+    const io = new hterm.Terminal.IO(terminal);
+    terminal.io = io;
+    const instance = new CommandInstance({
+      io,
+      localStorage: new lib.Storage.Memory(),
+      syncStorage: new lib.Storage.Memory(),
+      terminalLocation: location,
+      terminalHistory: history,
+      onExit: (code) => {
+        exitCode = code;
+      },
+    });
+    return {
+      instance,
+      getOverlay: () => overlayNode,
+      getExitCode: () => exitCode,
+    };
+  };
+
+  it('prompts and saves when user accepts new proxy-host', async () => {
+    const {instance, getOverlay} = setup();
+
+    const promise = instance.promptForProxyHost_('relay.example.com');
+    // Wait for readStorage() in promptForProxyHost_ to complete.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const overlay = /** @type {!Element} */ (getOverlay());
+    assert.isNotNull(overlay);
+    const buttons = overlay.querySelectorAll('button');
+    assert.equal(buttons.length, 2);
+    assert.equal(buttons[0].textContent, localize('OK_BUTTON_LABEL'));
+    assert.equal(buttons[1].textContent, localize('CANCEL_BUTTON_LABEL'));
+
+    buttons[0].click();
+    assert.isTrue(await promise);
+    assert.isNull(getOverlay());
+    assert.deepStrictEqual(
+        instance.localPrefs_.get('known-proxy-hosts'),
+        ['relay.example.com']);
+
+    // Second check for the same host should not prompt.
+    assert.isTrue(await instance.promptForProxyHost_('relay.example.com'));
+    assert.isNull(getOverlay());
+  });
+
+  it('aborts connectTo when user rejects new proxy-host', async () => {
+    const {instance, getOverlay, getExitCode} = setup();
+
+    let finalized = false;
+    const connectPromise = instance.connectTo({
+      username: 'u',
+      hostname: 'h',
+      nasshOptions:
+          '--proxy-host=untrusted.example.com --proxy-mode=websockify',
+    }, async () => {
+      finalized = true;
+    });
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const overlay = /** @type {!Element} */ (getOverlay());
+    assert.isNotNull(overlay);
+    const buttons = overlay.querySelectorAll('button');
+    buttons[1].click();
+
+    await connectPromise;
+    assert.isFalse(finalized);
+    assert.isTrue(instance.exited_);
+    assert.deepStrictEqual(instance.localPrefs_.get('known-proxy-hosts'), []);
+
+    // Dismiss the disconnect overlay to trigger onExit.
+    terminalKeystroke(instance, 'x');
+    assert.equal(getExitCode(), -1);
+  });
+
+  it('--config=google automatically trusts default proxy-host', async () => {
+    const rv = postProcessOptions(
+        tokenizeOptions('--config=google'),
+        'example.c.googlers.com', 'root', false);
+    assert.equal(rv['--proxy-host'], 'ssh-relay-router.corp.google.com');
+    assert.equal(rv['default-proxy-host'], 'ssh-relay-router.corp.google.com');
+
+    const {instance, getOverlay} = setup();
+    let finalized = false;
+    await instance.connectTo({
+      username: 'root',
+      hostname: 'example.c.googlers.com',
+      nasshOptions: '--config=google --proxy-mode=websockify',
+    }, async () => {
+      finalized = true;
+    });
+    assert.isTrue(finalized);
+    assert.isNull(getOverlay());
+    assert.deepStrictEqual(
+        instance.localPrefs_.get('known-proxy-hosts'),
+        ['ssh-relay-router.corp.google.com']);
+
+    // An explicit --proxy-host override with --config=google still prompts.
+    let overrideFinalized = false;
+    const overridePromise = instance.connectTo({
+      username: 'root',
+      hostname: 'example.c.googlers.com',
+      nasshOptions:
+          '--config=google --proxy-host=evil.example.com ' +
+          '--proxy-mode=websockify',
+    }, async () => {
+      overrideFinalized = true;
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const overlay = /** @type {!Element} */ (getOverlay());
+    assert.isNotNull(overlay);
+    overlay.querySelectorAll('button')[1].click();
+    await overridePromise;
+    assert.isFalse(overrideFinalized);
+  });
+
+  it('connectTo automatically trusts profile proxy-host', async () => {
+    const {instance, getOverlay} = setup();
+
+    const saved = instance.prefs_.createProfile();
+    saved.set('description', 'saved');
+    saved.set('username', 'u');
+    saved.set('hostname', 'h');
+    saved.set('nassh-options',
+              '--proxy-host=saved.example.com --proxy-mode=websockify');
+
+    // Another profile's proxy-host should not be trusted until connected.
+    const other = instance.prefs_.createProfile();
+    other.set('nassh-options', '--proxy-host=other.example.com');
+
+    const params = instance.prefsToConnectParams_(saved);
+    assert.isTrue(params.fromProfile);
+
+    let finalized = false;
+    await instance.connectTo(params, async () => {
+      finalized = true;
+    });
+    assert.isTrue(finalized);
+    assert.isNull(getOverlay());
+    assert.deepStrictEqual(
+        instance.localPrefs_.get('known-proxy-hosts'),
+        ['saved.example.com']);
+
+    // The other profile's proxy-host was not scanned, so it still prompts.
+    const promptPromise = instance.promptForProxyHost_('other.example.com');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const overlay = /** @type {!Element} */ (getOverlay());
+    assert.isNotNull(overlay);
+    overlay.querySelectorAll('button')[1].click();
+    assert.isFalse(await promptPromise);
+  });
+
+  /**
+   * Send a keystroke to the active IO on the instance.
+   *
+   * @param {!CommandInstance} instance
+   * @param {string} key
+   */
+  const terminalKeystroke = (instance, key) => {
+    instance.io.terminal_.io.onVTKeystroke(key);
+  };
 });

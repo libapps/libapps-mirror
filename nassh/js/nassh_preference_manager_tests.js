@@ -53,6 +53,7 @@ it('local-pref-manager-init', () => {
 
   // Default settings should work but be empty.
   assert.deepEqual([], prefs.get('profile-ids'));
+  assert.deepEqual([], prefs.get('known-proxy-hosts'));
 });
 
 /**
