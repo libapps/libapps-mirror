@@ -10,6 +10,7 @@
 
 import {hterm} from '../../hterm/index.js';
 
+import {localize} from './nassh.js';
 import {LocalPreferenceManager} from './nassh_preference_manager.js';
 
 /**
@@ -189,11 +190,11 @@ export class GoogMetricsReporter {
 
     const yesButton = document.createElement('button');
     yesButton.style.marginRight = '10px';
-    yesButton.textContent = 'Yes';
+    yesButton.textContent = localize('YES_BUTTON_LABEL');
 
     const noButton = document.createElement('button');
     noButton.style.marginLeft = '10px';
-    noButton.textContent = 'No';
+    noButton.textContent = localize('NO_BUTTON_LABEL');
 
     const buttonContainer = document.createElement('div');
     buttonContainer.style.width = 'fit-content';

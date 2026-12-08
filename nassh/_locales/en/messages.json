@@ -1881,6 +1881,10 @@
 		"description": "The menu label to open a new window for a new Secure Shell session.",
 		"message": "New Window"
 	},
+	"NO_BUTTON_LABEL": {
+		"description": "The label for the No button in dialogs when confirming user input. It will be shown along with a 'Yes' button.",
+		"message": "No"
+	},
 	"OK_BUTTON_LABEL": {
 		"description": "The label for the OK button in dialogs when confirming user input. It will be shown along with a 'Cancel' button.",
 		"message": "OK"
@@ -2662,6 +2666,10 @@
 	"WRITE_SIZE_LABEL": {
 		"description": "Label for the write size (in kibibytes) field. When writing large files, this is the smaller block size used when writing the file in pieces.",
 		"message": "Write Size (KiB)"
+	},
+	"YES_BUTTON_LABEL": {
+		"description": "The label for the Yes button in dialogs when confirming user input. It will be shown along with a 'No' button.",
+		"message": "Yes"
 	},
 	"ZOOM_WARNING": {
 		"description": "Shown in the top/right corner if the web browser zoom setting is not set to 100%. It's a tip to navigate the Chrome browser's menu.",
