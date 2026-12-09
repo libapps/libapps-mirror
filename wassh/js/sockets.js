@@ -1637,7 +1637,7 @@ export class WebTcpSocket extends StreamSocket {
    * @override
    */
   static isSupported() {
-    return window?.TCPSocket !== undefined;
+    return typeof TCPSocket !== 'undefined';
   }
 }
 
@@ -1863,7 +1863,7 @@ export class WebTcpServerSocket extends StreamSocket {
    * @override
    */
   static isSupported() {
-    return window?.TCPServerSocket !== undefined;
+    return typeof TCPServerSocket !== 'undefined';
   }
 }
 
@@ -2131,7 +2131,7 @@ export class WebUdpSocket extends DatagramSocket {
    * @override
    */
   static isSupported() {
-    return window?.UDPSocket !== undefined;
+    return typeof UDPSocket !== 'undefined';
   }
 }
 
