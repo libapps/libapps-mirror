@@ -289,14 +289,9 @@ hterm.notify = function(params) {
  * @param {string} url URL to launch in a new tab.
  */
 hterm.openUrl = function(url) {
-  if (globalThis.chrome?.browser?.openTab) {
-    // For Chrome v2 apps, we need to use this API to properly open windows.
-    chrome.browser.openTab({'url': url});
-  } else {
-    const win = lib.f.openWindow(url, '_blank');
-    if (win) {
-      win.focus();
-    }
+  const win = lib.f.openWindow(url, '_blank');
+  if (win) {
+    win.focus();
   }
 };
 
