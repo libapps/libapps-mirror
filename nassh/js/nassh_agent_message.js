@@ -32,7 +32,8 @@ export function Message(type, data = new Uint8Array(0)) {
   /**
    * The raw data of the message.
    *
-   * @private {!Uint8Array}
+   * @private
+   * @type {!Uint8Array}
    */
   this.data_ = data;
 
@@ -40,7 +41,8 @@ export function Message(type, data = new Uint8Array(0)) {
    * The current offset into the raw message data. This is only used when
    * reading raw messages (i.e. requests).
    *
-   * @private {number}
+   * @private
+   * @type {number}
    */
   this.offset_ = 0;
 

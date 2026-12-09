@@ -26,10 +26,16 @@ export class SshPolicy {
     sshKnownHosts = '',
     sshConfig = '',
   } = {}) {
-    /** @private {string} */
+    /**
+     * @private
+     * @type {string}
+     */
     this.sshKnownHosts_ = sshKnownHosts;
 
-    /** @private {string} */
+    /**
+     * @private
+     * @type {string}
+     */
     this.sshConfig_ = sshConfig;
   }
 

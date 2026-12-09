@@ -72,7 +72,8 @@ export function Agent(backendIDs, term, isForwarded) {
    * The collection of instantiated backends that the agent is using to respond
    * to requests.
    *
-   * @private {!Array<!Backend>}
+   * @private
+   * @type {!Array<!Backend>}
    * @const
    */
   this.backends_ =
@@ -95,7 +96,8 @@ export function Agent(backendIDs, term, isForwarded) {
   /**
    * Map backend IDs to the instantiated backend.
    *
-   * @private {!Object<string, !Backend>}
+   * @private
+   * @type {!Object<string, !Backend>}
    * @const
    */
   this.idToBackend_ = {};
@@ -107,7 +109,8 @@ export function Agent(backendIDs, term, isForwarded) {
    * Map a string representation of an identity's key blob to the ID of the
    * backend that provides it.
    *
-   * @private {!Object<string, string>}
+   * @private
+   * @type {!Object<string, string>}
    */
   this.identityToBackendID_ = {};
 }
@@ -268,7 +271,8 @@ export function UserIO(term) {
   /**
    * Reference to the current terminal.
    *
-   * @private {!hterm.Terminal}
+   * @private
+   * @type {!hterm.Terminal}
    * @const
    */
   this.term_ = term;

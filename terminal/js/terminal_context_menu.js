@@ -28,12 +28,14 @@ export class TerminalContextMenu extends LitElement {
     super();
 
     /**
-     * @public {string}
+     * @public
+     * @type {string}
      */
     this.label = '';
 
     /**
-     * @public {!Array<{name: string, action: function()}>}
+     * @public
+     * @type {!Array<{name: string, action: function()}>}
      */
     this.items = [];
     this.selected_ = -1;

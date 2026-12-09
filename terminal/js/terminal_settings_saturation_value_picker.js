@@ -101,11 +101,20 @@ export class SaturationValuePickerElement extends LitElement {
   constructor() {
     super();
 
-    /** @private {number} */
+    /**
+     * @private
+     * @type {number}
+     */
     this.hue;
-    /** @private {number} */
+    /**
+     * @private
+     * @type {number}
+     */
     this.saturation;
-    /** @private {number} */
+    /**
+     * @private
+     * @type {number}
+     */
     this.value;
   }
 

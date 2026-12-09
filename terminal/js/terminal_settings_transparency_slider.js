@@ -94,11 +94,20 @@ export class TransparencySliderElement extends LitElement {
   constructor() {
     super();
 
-    /** @public {string} */
+    /**
+     * @public
+     * @type {string}
+     */
     this.color;
-    /** @private {number} */
+    /**
+     * @private
+     * @type {number}
+     */
     this.transparency = 0;
-    /** @private {?Element} */
+    /**
+     * @private
+     * @type {?Element}
+     */
     this.slider_;
   }
 

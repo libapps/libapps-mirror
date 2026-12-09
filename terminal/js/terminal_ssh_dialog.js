@@ -216,7 +216,8 @@ export class TerminalSSHDialog extends LitElement {
     /**
      * This should be in sync with `this.commandRef_.value.value`.
      *
-     * @private {!ParsedCommand}
+     * @private
+     * @type {!ParsedCommand}
      */
     this.parsedCommand_ = {argstr: '', destination: null};
     // We suppress the command error for new ssh connection at the beginning
@@ -232,7 +233,10 @@ export class TerminalSSHDialog extends LitElement {
       value: '',
     };
     this.identities_ = [this.DEFAULT_IDENTITY];
-    /** @private {?IndexeddbFs} */
+    /**
+     * @private
+     * @type {?IndexeddbFs}
+     */
     this.fileSystem_;
 
     this.settingsProfiles_ = [hterm.Terminal.DEFAULT_PROFILE_ID];

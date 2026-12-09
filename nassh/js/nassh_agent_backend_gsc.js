@@ -56,7 +56,8 @@ export class GSC extends Backend {
     /**
      * The cache used to offer smart card PIN caching to the user.
      *
-     * @private {!CredentialCache}
+     * @private
+     * @type {!CredentialCache}
      * @const
      */
     this.pinCache_ = new CredentialCache();
@@ -615,7 +616,8 @@ class CommandAPDU {
      * The header of an APDU, consisting of the CLA, INS, P1 and P2 byte in
      * order.
      *
-     * @private {!Uint8Array}
+     * @private
+     * @type {!Uint8Array}
      * @const
      */
     this.header_ = new Uint8Array([cla, ins, p1, p2]);
@@ -623,7 +625,8 @@ class CommandAPDU {
     /**
      * The data to be sent in the body of the APDU.
      *
-     * @private {!Uint8Array}
+     * @private
+     * @type {!Uint8Array}
      * @const
      */
     this.data_ = data;
@@ -631,7 +634,8 @@ class CommandAPDU {
     /**
      * If true, a response from the smart card will be expected.
      *
-     * @private {boolean}
+     * @private
+     * @type {boolean}
      * @const
      */
     this.expectResponse_ = expectResponse;

@@ -241,7 +241,8 @@ hterm.ScrollPort.Selection = function(scrollPort) {
    * True when 'mousedown' event is received for primary button until 'mouseup'
    * is received for primary button.
    *
-   * @private {boolean}
+   * @private
+   * @type {boolean}
    */
   this.autoScrollEnabled_ = false;
 
@@ -249,7 +250,8 @@ hterm.ScrollPort.Selection = function(scrollPort) {
    * Direction of auto scroll. 1 for scrolling down, -1 for scrolling up. Set by
    * detecting mouse position from 'mousemove' events.
    *
-   * @private {number}
+   * @private
+   * @type {number}
    */
   this.autoScrollDirection_ = 1;
 
@@ -257,7 +259,8 @@ hterm.ScrollPort.Selection = function(scrollPort) {
    * ID of interval running this.autoScroll_(). Set by startAutoScroll_(),
    * cleared by stopAutoScroll_().
    *
-   * @private {?number}
+   * @private
+   * @type {?number}
    */
   this.autoScrollInterval_ = null;
 
@@ -265,7 +268,8 @@ hterm.ScrollPort.Selection = function(scrollPort) {
    * Number of rows to scroll at a time. Auto scroll runs at a 200ms interval.
    * It starts by scrolling 1 row and accelerates by 20% each invocation.
    *
-   * @private {number}
+   * @private
+   * @type {number}
    */
   this.autoScrollDelta_ = 1;
 };

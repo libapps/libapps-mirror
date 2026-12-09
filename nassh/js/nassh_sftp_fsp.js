@@ -186,7 +186,8 @@ export class SftpFsp {
     /**
      * Map of file system ids to their SFTP mounts.
      *
-     * @private {!Map<string, !SftpMount>}
+     * @private
+     * @type {!Map<string, !SftpMount>}
      * @const
      */
     this.mounts_ = new Map();

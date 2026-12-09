@@ -14,10 +14,17 @@ import {storageApiTest} from './lib_storage_test_util.js';
  */
 class StorageAreaFake {
   constructor() {
-    /** @private {!Object<string, *>} */
+    /**
+     * @private
+     * @type {!Object<string, *>}
+     */
     this.storage_ = {'test.path': {}};
 
-    /** @const @private {!Array<function(!Object)>} */
+    /**
+     * @const
+     * @private
+     * @type {!Array<(prefs: !Object<string, *>) => void>}
+     */
     this.listeners_ = [];
 
     /**

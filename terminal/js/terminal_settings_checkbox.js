@@ -48,7 +48,8 @@ export class TerminalSettingsCheckboxElement extends TerminalSettingsElement {
     super();
 
     /**
-     * @public {{toChecked: function(*): boolean,
+     * @public
+     * @type {{toChecked: function(*): boolean,
      *           fromChecked: function(boolean): *}}
      */
     this.converter = DEFAULT_CONVERTER;

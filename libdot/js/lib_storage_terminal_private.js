@@ -31,7 +31,8 @@ lib.Storage.TerminalPrivate = class extends lib.Storage {
     /**
      * Local cache of terminalPrivate.getPrefs().
      *
-     * @private {!Object<string, *>}
+     * @private
+     * @type {!Object<string, *>}
      */
     this.prefValue_ = {};
 
@@ -40,7 +41,8 @@ lib.Storage.TerminalPrivate = class extends lib.Storage {
      * writes to be batched.  This array holds the list of pending resolve calls
      * that we'll invoke when the current write finishes.
      *
-     * @private {!Array<function()>}
+     * @private
+     * @type {!Array<function()>}
      */
     this.prefValueWriteToResolve_ = [];
 

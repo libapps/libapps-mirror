@@ -256,7 +256,10 @@ export class Controller {
      */
     this.panes_ = new Map();
 
-    /** @private {?TmuxVersion} */
+    /**
+     * @private
+     * @type {?TmuxVersion}
+     */
     this.tmuxVersion_ = null;
   }
 

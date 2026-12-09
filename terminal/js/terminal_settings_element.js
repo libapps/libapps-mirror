@@ -17,7 +17,10 @@ export class TerminalSettingsElement extends LitElement {
 
     /** @type {string} */
     this.preference;
-    /** @protected {*} */
+    /**
+     * @protected
+     * @type {*}
+     */
     this.value;
     this.boundPreferenceChanged_ = this.preferenceChanged_.bind(this);
   }

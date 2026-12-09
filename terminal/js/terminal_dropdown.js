@@ -163,10 +163,16 @@ export class TerminalDropdownElement extends LitElement {
     super();
 
     this.ariaLabel = undefined;
-    /** @public {*} */
+    /**
+     * @public
+     * @type {*}
+     */
     this.value;
     this.expanded = false;
-    /** @public {!Array<!OptionType>} */
+    /**
+     * @public
+     * @type {!Array<!OptionType>}
+     */
     this.options = [];
     // This indicates whether the mouse is hovering over a delete button.
     this.hoverDeleteButton_ = false;
@@ -471,7 +477,10 @@ export class TerminalSettingsDropdownElement extends TerminalDropdownElement {
   constructor() {
     super();
 
-    /** @public {string} */
+    /**
+     * @public
+     * @type {string}
+     */
     this.preference = '';
 
     this.onPrefChanged_ = (value) => this.value = value;

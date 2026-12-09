@@ -16,10 +16,17 @@ import {storageApiTest} from './lib_storage_test_util.js';
  */
 class StorageAreaFake {
   constructor() {
-    /** @private {!Object<string, *>} */
+    /**
+     * @private
+     * @type {!Object<string, *>}
+     */
     this.storage_ = {};
 
-    /** @const @private {!Array<function(!Object)>} */
+    /**
+     * @const
+     * @private
+     * @type {!Array<(changes: !Object<string, *>) => void>}
+     */
     this.listeners_ = [];
 
     // Whether to throw quota write error.

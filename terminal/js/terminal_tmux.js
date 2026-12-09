@@ -224,17 +224,34 @@ export class TmuxControllerDriver {
     this.term_ = term;
     this.onOpenWindow_ = onOpenWindow;
 
-    /** @private {?tmux.Controller} */
+    /**
+     * @private
+     * @type {?tmux.Controller}
+     */
     this.controller_ = null;
-    /** @private {?Object} */
+    /**
+     * @private
+     * @type {?Object}
+     */
     this.ioPropertyBackup_ = null;
-    /** @private {?PseudoTmuxCommand} */
+    /**
+     * @private
+     * @type {?PseudoTmuxCommand}
+     */
     this.pseudoTmuxCommand_ = null;
-    /** @const @private {!Set<!ServerWindow>} */
+    /**
+     * @const
+     * @private
+     * @type {!Set<!ServerWindow>}
+     */
     this.serverWindows_ = new Set();
     this.active_ = false;
 
-    /** @const @private {!Array<string>} */
+    /**
+     * @const
+     * @private
+     * @type {!Array<string>}
+     */
     this.pendingOpenWindowRequests_ = [];
     this.driverChannel_ = new DriverChannel(
         this.onRequestOpenWindow_.bind(this));
@@ -702,10 +719,16 @@ export class ClientWindow {
       document.title = `[tmux] ${title}`;
     };
 
-    /** @private {?string} */
+    /**
+     * @private
+     * @type {?string}
+     */
     this.windowId_ = null;
     this.closed_ = false;
-    /** @private {?tmux.SimpleLayout} */
+    /**
+     * @private
+     * @type {?tmux.SimpleLayout}
+     */
     this.layout_ = null;
     this.isFirstLayoutUpdate_ = true;
 

@@ -21,7 +21,8 @@ export class Backend {
     /**
      * Reference to object with terminal IO functions.
      *
-     * @private {!UserIO}
+     * @private
+     * @type {!UserIO}
      * @const
      */
     this.userIO_ = userIO;

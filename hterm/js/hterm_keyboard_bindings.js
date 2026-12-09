@@ -42,7 +42,10 @@ hterm.Keyboard.KeyBinding;
  * @constructor
  */
 hterm.Keyboard.Bindings = function() {
-  /** @private {!Object<number, !Array<!hterm.Keyboard.KeyBinding>>} */
+  /**
+   * @private
+   * @type {!Object<number, !Array<!hterm.Keyboard.KeyBinding>>}
+   */
   this.bindings_ = {};
 };
 

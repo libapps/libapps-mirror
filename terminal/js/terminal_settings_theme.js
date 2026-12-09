@@ -50,7 +50,8 @@ class Theme {
     this.translationKey = translationKey;
 
     /**
-     * @private {!ThemeVariation}
+     * @private
+     * @type {!ThemeVariation}
      * @const
      */
     this.defaults_ = {
@@ -61,9 +62,15 @@ class Theme {
         'color-palette-overrides': ansi,
       };
 
-    /** @private {!lib.PreferenceManager} */
+    /**
+     * @private
+     * @type {!lib.PreferenceManager}
+     */
     this.preferenceManager_;
-    /** @private {!ThemeVariation} */
+    /**
+     * @private
+     * @type {!ThemeVariation}
+     */
     this.variations_ = {};
   }
 
@@ -239,7 +246,10 @@ export class TerminalSettingsThemeElement extends LitElement {
   constructor() {
     super();
 
-    /** @private {!Theme} */
+    /**
+     * @private
+     * @type {!Theme}
+     */
     this.theme_;
     this.boundProfileChanged_ = this.profileChanged_.bind(this);
     this.boundPreferenceChanged_ = this.preferenceChanged_.bind(this);

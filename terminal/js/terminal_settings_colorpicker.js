@@ -251,21 +251,45 @@ export class TerminalColorpickerElement extends LitElement {
     this.inputInDialog = false;
     /** If true, transparency is not shown. */
     this.disableTransparency = false;
-    /** @private {string} */
+    /**
+     * @private
+     * @type {string}
+     */
     this.value_;
-    /** @private {number} */
+    /**
+     * @private
+     * @type {number}
+     */
     this.hue_;
-    /** @private {number} */
+    /**
+     * @private
+     * @type {number}
+     */
     this.saturation_;
-    /** @private {number} */
+    /**
+     * @private
+     * @type {number}
+     */
     this.hsvValue_;
-    /** @private {number} */
+    /**
+     * @private
+     * @type {number}
+     */
     this.transparency_;
-    /** @private {string} */
+    /**
+     * @private
+     * @type {string}
+     */
     this.cancelValue_;
-    /** @private {boolean} */
+    /**
+     * @private
+     * @type {boolean}
+     */
     this.dialogIsOpened_ = false;
-    /** @private {boolean} */
+    /**
+     * @private
+     * @type {boolean}
+     */
     this.swatchFocusVisible_ = false;
   }
 
@@ -428,11 +452,20 @@ export class TerminalSettingsColorpickerElement extends
     this.ariaLabel = undefined;
     /** If true, transparency is not shown. */
     this.disableTransparency = false;
-    /** @private {string} */
+    /**
+     * @private
+     * @type {string}
+     */
     this.pendingValue_ = '';
-    /** @private {?Promise<void>} */
+    /**
+     * @private
+     * @type {?Promise<void>}
+     */
     this.pendingUpdate_ = null;
-    /** @public {number} */
+    /**
+     * @public
+     * @type {number}
+     */
     this.updateDelay = 100;
   }
 

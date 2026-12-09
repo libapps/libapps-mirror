@@ -78,9 +78,15 @@ export class TerminalSlider extends LitElement {
   constructor() {
     super();
 
-    /** @public {number} */
+    /**
+     * @public
+     * @type {number}
+     */
     this.value;
-    /** @public {boolean} */
+    /**
+     * @public
+     * @type {boolean}
+     */
     this.focusVisible;
   }
 

@@ -36,7 +36,8 @@ export class CredentialCache {
      * of the encrypted data and the initialization vector (IV) used for the
      * AES encryption in CBC mode.
      *
-     * @private {?Object<string, {
+     * @private
+     * @type {?Object<string, {
      *     encryptedData: !ArrayBuffer,
      *     iv: !ArrayBufferView,
      * }>}
@@ -48,7 +49,8 @@ export class CredentialCache {
      * data in the cache. The key is randomly generated during initialization
      * or after the cache has been cleared.
      *
-     * @private {?webCrypto.CryptoKey}
+     * @private
+     * @type {?webCrypto.CryptoKey}
      */
     this.cryptoKey_ = null;
 
@@ -56,7 +58,8 @@ export class CredentialCache {
      * Set to true if caching is enabled; false if caching is disabled and
      * null if the user has not yet made a decision.
      *
-     * @private {?boolean}
+     * @private
+     * @type {?boolean}
      */
     this.enabled_ = null;
 

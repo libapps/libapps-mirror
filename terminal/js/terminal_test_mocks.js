@@ -10,7 +10,8 @@
  */
 function MockEvent() {
   /**
-   * @private {!Array<?EventListener|function(!Event)>}
+   * @private
+   * @type {!Array<?EventListener|function(!Event)>}
    */
   this.listeners_ = [];
 }
@@ -51,7 +52,8 @@ MockEvent.prototype.dispatch = function(...args) {
  */
 export function MockTerminalPrivate() {
   /**
-   * @private {!Object<string, !Array<function(...*)>>}
+   * @private
+   * @type {!Object<string, !Array<function(...*)>>}
    * @const
    */
   this.observers_ = {};

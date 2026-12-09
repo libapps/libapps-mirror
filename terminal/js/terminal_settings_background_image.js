@@ -69,11 +69,20 @@ export class TerminalSettingsBackgroundImageElement extends LitElement {
 
   constructor() {
     super();
-    /** @private {string} */
+    /**
+     * @private
+     * @type {string}
+     */
     this.key_ = '';
-    /** @private {string} */
+    /**
+     * @private
+     * @type {string}
+     */
     this.imagePreviewSrc_ = '';
-    /** @private {string} */
+    /**
+     * @private
+     * @type {string}
+     */
     this.errorMsg_ = '';
     window.preferenceManager.onPrefixChange.addListener(
         this.profileChanged_.bind(this));

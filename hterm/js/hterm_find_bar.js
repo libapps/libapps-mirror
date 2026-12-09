@@ -16,21 +16,29 @@ import {hterm} from './hterm.js';
  */
 hterm.FindBar = function(terminal) {
   /**
-   * @private {!hterm.Terminal}
+   * @private
+   * @type {!hterm.Terminal}
    * @const
    */
   this.terminal_ = terminal;
 
   /**
-   * @private {!hterm.ScrollPort}
+   * @private
+   * @type {!hterm.ScrollPort}
    * @const
    */
   this.scrollPort_ = terminal.getScrollPort();
 
-  /** @private {?Element} */
+  /**
+   * @private
+   * @type {?Element}
+   */
   this.findBar_ = null;
 
-  /** @private {?Element} */
+  /**
+   * @private
+   * @type {?Element}
+   */
   this.input_ = null;
 
   /**
@@ -40,23 +48,36 @@ hterm.FindBar = function(terminal) {
    */
   this.hasFocus = false;
 
-  /** @private {?Element} */
+  /**
+   * @private
+   * @type {?Element}
+   */
   this.upArrowButton_ = null;
 
-  /** @private {?Element} */
+  /**
+   * @private
+   * @type {?Element}
+   */
   this.downArrowButton_ = null;
 
-  /** @private {?Element} */
+  /**
+   * @private
+   * @type {?Element}
+   */
   this.closeButton_ = null;
 
-  /** @private {?Element} */
+  /**
+   * @private
+   * @type {?Element}
+   */
   this.counterLabel_ = null;
 
   /**
    * Stores current search results mapping row number to row results.
    * Also works as cache for find-rows.
    *
-   * @private {!Object<number, !hterm.FindBar.RowResult>}
+   * @private
+   * @type {!Object<number, !hterm.FindBar.RowResult>}
    */
   this.results_ = {};
 
@@ -64,7 +85,8 @@ hterm.FindBar = function(terminal) {
    * Timeout ID of pending find batch to run.
    * Null indicates no search in progress.
    *
-   * @private {?number}
+   * @private
+   * @type {?number}
    */
   this.pendingFind_ = null;
 
@@ -72,7 +94,8 @@ hterm.FindBar = function(terminal) {
    * Timeout ID of pending redraw.
    * Null indicates no redraw is scheduled.
    *
-   * @private {?number}
+   * @private
+   * @type {?number}
    */
   this.pendingRedraw_ = null;
 
@@ -80,14 +103,16 @@ hterm.FindBar = function(terminal) {
    * Timeout ID of pending row changes.
    * Null indicates no row change is scheduled.
    *
-   * @private {?number}
+   * @private
+   * @type {?number}
    */
   this.pendingNotifyChanges_ = null;
 
   /**
    * List of rows which are changed on terminal.
    *
-   * @private {!Set<number>}
+   * @private
+   * @type {!Set<number>}
    * @const
    */
   this.changedRows_ = new Set();
@@ -95,20 +120,28 @@ hterm.FindBar = function(terminal) {
   /**
    * Lower case of find input field.
    *
-   * @private {string}
+   * @private
+   * @type {string}
    */
   this.searchText_ = '';
 
-  /** @private {number} */
+  /**
+   * @private
+   * @type {number}
+   */
   this.batchRow_ = 0;
 
-  /** @private {number} */
+  /**
+   * @private
+   * @type {number}
+   */
   this.batchNum_ = 0;
 
   /**
    * Callbacks to run after the specified batch. Used for testing.
    *
-   * @private {!Object<number, function()>}
+   * @private
+   * @type {!Object<number, function()>}
    * @const
    */
   this.batchCallbacksForTest_ = {};
@@ -126,14 +159,16 @@ hterm.FindBar = function(terminal) {
   /**
    * Keep track of visible rows.
    *
-   * @private {!Array<!Element>}
+   * @private
+   * @type {!Array<!Element>}
    */
   this.visibleRows_ = [];
 
   /**
    * Listens for scroll events and redraws results.
    *
-   * @private {function()}
+   * @private
+   * @type {function()}
    * @const
    */
   this.onScroll_ = this.scheduleRedraw_.bind(this);
@@ -141,14 +176,16 @@ hterm.FindBar = function(terminal) {
   /**
    * Row number of selected result.
    *
-   * @private {number}
+   * @private
+   * @type {number}
    */
   this.selectedRowNum_ = 0;
 
   /**
    * Index of selected result in its row.
    *
-   * @private {number}
+   * @private
+   * @type {number}
    */
   this.selectedRowIndex_ = 0;
 
@@ -156,25 +193,31 @@ hterm.FindBar = function(terminal) {
    * Index of selected result among all results.
    * -1 indicates that there is no current selected result.
    *
-   * @private {number}
+   * @private
+   * @type {number}
    */
   this.selectedOrdinal_ = -1;
 
-  /** @private {number} */
+  /**
+   * @private
+   * @type {number}
+   */
   this.resultCount_ = 0;
 
   /**
    * Search match which is currently selected and will have a different
    * highlight color.
    *
-   * @private {?Element}
+   * @private
+   * @type {?Element}
    */
   this.selectedResult_ = null;
 
   /**
    * Sorted list of matching row numbers.
    *
-   * @private {!Array<number>}
+   * @private
+   * @type {!Array<number>}
    * @const
    */
   this.matchingRowsIndex_ = [];
@@ -184,7 +227,8 @@ hterm.FindBar = function(terminal) {
    * changed by the terminal and there is no longer a match on that line.
    * This will be set back to true when the user next selects up or down.
    *
-   * @private {boolean}
+   * @private
+   * @type {boolean}
    */
   this.selectedResultKnown_ = true;
 };

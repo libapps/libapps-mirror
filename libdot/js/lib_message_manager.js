@@ -25,7 +25,8 @@ lib.MessageManager = class {
    */
   constructor(languages, useCrlf = false) {
     /**
-     * @private {!Array<string>}
+     * @private
+     * @type {!Array<string>}
      * @const
      */
     this.languages_ = [];
@@ -49,7 +50,8 @@ lib.MessageManager = class {
     this.useCrlf = useCrlf;
 
     /**
-     * @private {!Object<string, string>}
+     * @private
+     * @type {!Object<string, string>}
      * @const
      */
     this.messages_ = {};

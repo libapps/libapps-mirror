@@ -71,9 +71,15 @@ export class HueSliderElement extends LitElement {
   constructor() {
     super();
 
-    /** @public {number} */
+    /**
+     * @public
+     * @type {number}
+     */
     this.hue;
-    /** @private {?Element} */
+    /**
+     * @private
+     * @type {?Element}
+     */
     this.slider_;
   }
 
