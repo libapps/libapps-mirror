@@ -153,27 +153,27 @@ def perform(argv=(), paths=(), fix=False, gerrit_comments_file=None):
 
         # Rerun for Gerrit.
         if comments_path:
-            # Handle relative paths like "foo.json".
-            dirname = os.path.dirname(comments_path)
-            if dirname:
-                os.makedirs(dirname, exist_ok=True)
+            comments_path.parent.mkdir(parents=True, exist_ok=True)
 
             argv += ["--format=json"]
             result = run(argv + paths, check=False, capture_output=True)
 
             # Save a copy for debugging later.
-            with open(comments_path + ".in", "wb") as fp:
-                fp.write(result.stdout)
+            comments_path.with_name(f"{comments_path.name}.in").write_bytes(
+                result.stdout
+            )
 
             data = json.loads(result.stdout.decode("utf-8"))
             comments = list(convert_to_kokoro(data))
-            with open(comments_path, "w", encoding="utf-8") as fp:
+            with comments_path.open("w", encoding="utf-8") as fp:
                 json.dump(comments, fp, sort_keys=True)
     elif comments_path:
         # If there were no failures, clear the files to avoid leaving previous
         # results laying around & confuse devs.
-        libdot.unlink(comments_path)
-        libdot.unlink(comments_path + ".in")
+        comments_path.unlink(missing_ok=True)
+        comments_path.with_name(f"{comments_path.name}.in").unlink(
+            missing_ok=True
+        )
 
     return ret
 

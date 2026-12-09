@@ -28,12 +28,12 @@ ESLINT_ARGS = (
 )
 
 
-def kokoro_comments_path(path, tool):
+def kokoro_comments_path(path: str, tool: str) -> Path | None:
     """Expand % markers that might exist in |path|."""
     if not path:
         return None
     else:
-        return path.replace("%(tool)", tool)
+        return Path(path.replace("%(tool)", tool))
 
 
 def is_generated_path(path):
