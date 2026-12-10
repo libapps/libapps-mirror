@@ -125,11 +125,7 @@ hterm.TextAttributes.prototype.setDocument = function(document) {
  */
 hterm.TextAttributes.prototype.clone = function() {
   const rv = new hterm.TextAttributes();
-
-  for (const key in this) {
-    rv[key] = this[key];
-  }
-
+  Object.assign(rv, this);
   rv.colorPaletteOverrides = this.colorPaletteOverrides.concat();
   return rv;
 };
