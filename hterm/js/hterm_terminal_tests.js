@@ -177,38 +177,38 @@ it('desktop-notification-bell-test', function() {
 
   // Ring the bell, but nothing shows up.
   assert.equal(0, this.terminal.bellNotificationList_.length);
-  assert.equal(0, Notification.count);
+  assert.equal(0, MockNotification.count);
   this.terminal.ringBell();
   this.terminal.ringBell();
   this.terminal.ringBell();
   this.terminal.ringBell();
   assert.equal(0, this.terminal.bellNotificationList_.length);
-  assert.equal(0, Notification.count);
+  assert.equal(0, MockNotification.count);
 
   // If we don't have focus, then notifications should show.
   this.terminal.document_.hasFocus = function() { return false; };
 
   // Gaining focus closes all desktop notifications.
   assert.equal(0, this.terminal.bellNotificationList_.length);
-  assert.equal(0, Notification.count);
+  assert.equal(0, MockNotification.count);
   this.terminal.ringBell();
   assert.equal(1, this.terminal.bellNotificationList_.length);
-  assert.equal(1, Notification.count);
+  assert.equal(1, MockNotification.count);
   this.terminal.ringBell();
   assert.equal(2, this.terminal.bellNotificationList_.length);
-  assert.equal(2, Notification.count);
+  assert.equal(2, MockNotification.count);
   this.terminal.onFocusChange_(true);
   assert.equal(0, this.terminal.bellNotificationList_.length);
-  assert.equal(0, Notification.count);
+  assert.equal(0, MockNotification.count);
 
   // A user click closes all desktop notifications.
   this.terminal.ringBell();
   this.terminal.ringBell();
   assert.equal(2, this.terminal.bellNotificationList_.length);
-  assert.equal(2, Notification.count);
+  assert.equal(2, MockNotification.count);
   this.terminal.bellNotificationList_[0].onclick(null);
   assert.equal(0, this.terminal.bellNotificationList_.length);
-  assert.equal(0, Notification.count);
+  assert.equal(0, MockNotification.count);
 });
 
 /**

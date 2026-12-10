@@ -1822,37 +1822,37 @@ it('OSC-8-switch-uri', function() {
  * Test iTerm2 growl notifications.
  */
 it('OSC-9', function() {
-  assert.equal(0, Notification.count);
+  assert.equal(0, MockNotification.count);
 
   // We don't test the title as it's generated, and the iTerm2 API doesn't
   // support changing it.
 
   // An empty notification.
   this.terminal.interpret('\x1b]9;\x07');
-  assert.equal(1, Notification.count);
-  assert.equal('', Notification.lastCall.body);
+  assert.equal(1, MockNotification.count);
+  assert.equal('', MockNotification.lastCall.body);
 
   // A random notification.
   this.terminal.interpret('\x1b]9;this is a title\x07');
-  assert.equal(2, Notification.count);
-  assert.equal('this is a title', Notification.lastCall.body);
+  assert.equal(2, MockNotification.count);
+  assert.equal('this is a title', MockNotification.lastCall.body);
 
   // Task progress notifications (OSC 9;4) should be ignored.
   this.terminal.interpret('\x1b]9;4;0;0\x07');
-  assert.equal(2, Notification.count);
+  assert.equal(2, MockNotification.count);
 
   // Task progress without explicit progress value.
   this.terminal.interpret('\x1b]9;4;0\x07');
-  assert.equal(2, Notification.count);
+  assert.equal(2, MockNotification.count);
 
   // Non-OSC-9;4 messages starting with '4' should still notify.
   this.terminal.interpret('\x1b]9;4\x07');
-  assert.equal(3, Notification.count);
-  assert.equal('4', Notification.lastCall.body);
+  assert.equal(3, MockNotification.count);
+  assert.equal('4', MockNotification.lastCall.body);
 
   this.terminal.interpret('\x1b]9;40;foo\x07');
-  assert.equal(4, Notification.count);
-  assert.equal('40;foo', Notification.lastCall.body);
+  assert.equal(4, MockNotification.count);
+  assert.equal('40;foo', MockNotification.lastCall.body);
 });
 
 /**
@@ -2143,37 +2143,37 @@ it('OSC-112', function() {
  * Test URxvt notify module.
  */
 it('OSC-777-notify', function() {
-  assert.equal(0, Notification.count);
+  assert.equal(0, MockNotification.count);
 
   // An empty notification.  We don't test the title as it's generated.
   this.terminal.interpret('\x1b]777;notify\x07');
-  assert.equal(1, Notification.count);
-  assert.notEqual(Notification.lastCall.title, '');
-  assert.isUndefined(Notification.lastCall.body);
+  assert.equal(1, MockNotification.count);
+  assert.notEqual(MockNotification.lastCall.title, '');
+  assert.isUndefined(MockNotification.lastCall.body);
 
   // Same as above, but covers slightly different parsing.
   this.terminal.interpret('\x1b]777;notify;\x07');
-  assert.equal(2, Notification.count);
-  assert.notEqual(Notification.lastCall.title, '');
-  assert.isUndefined(Notification.lastCall.body);
+  assert.equal(2, MockNotification.count);
+  assert.notEqual(MockNotification.lastCall.title, '');
+  assert.isUndefined(MockNotification.lastCall.body);
 
   // A notification with a title.
   this.terminal.interpret('\x1b]777;notify;my title\x07');
-  assert.equal(3, Notification.count);
-  assert.include(Notification.lastCall.title, 'my title');
-  assert.isUndefined(Notification.lastCall.body);
+  assert.equal(3, MockNotification.count);
+  assert.include(MockNotification.lastCall.title, 'my title');
+  assert.isUndefined(MockNotification.lastCall.body);
 
   // A notification with a title & body.
   this.terminal.interpret('\x1b]777;notify;my title;my body\x07');
-  assert.equal(4, Notification.count);
-  assert.include(Notification.lastCall.title, 'my title');
-  assert.include(Notification.lastCall.body, 'my body');
+  assert.equal(4, MockNotification.count);
+  assert.include(MockNotification.lastCall.title, 'my title');
+  assert.include(MockNotification.lastCall.body, 'my body');
 
   // A notification with a title & body, covering more parsing.
   this.terminal.interpret('\x1b]777;notify;my title;my body;and a semi\x07');
-  assert.equal(5, Notification.count);
-  assert.include(Notification.lastCall.title, 'my title');
-  assert.include(Notification.lastCall.body, 'my body;and a semi');
+  assert.equal(5, MockNotification.count);
+  assert.include(MockNotification.lastCall.title, 'my title');
+  assert.include(MockNotification.lastCall.body, 'my body;and a semi');
 });
 
 /**

@@ -33,9 +33,9 @@ afterEach(() => {
  */
 it('default-notification', () => {
   // Create a default notification.
-  assert.equal(0, Notification.count);
+  assert.equal(0, MockNotification.count);
   const n = hterm.notify();
-  assert.equal(1, Notification.count);
+  assert.equal(1, MockNotification.count);
 
   // Check the parameters.
   assert.equal(typeof n.title, 'string');
@@ -48,9 +48,9 @@ it('default-notification', () => {
  */
 it('notification-fields', () => {
   // Create the notification.
-  assert.equal(0, Notification.count);
+  assert.equal(0, MockNotification.count);
   const n = hterm.notify({'title': 'title', 'body': 'body'});
-  assert.equal(1, Notification.count);
+  assert.equal(1, MockNotification.count);
 
   // Check the parameters.
   assert.include(n.title, 'title');

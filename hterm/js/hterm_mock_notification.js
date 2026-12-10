@@ -2,39 +2,37 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-/** @type {number} Notification.count is used in tests. */
-Notification.count;
-/** @type {{title: string}} Notification.lastCall is used in tests. */
-Notification.lastCall;
-
 /**
  * Mock Notification class. See https://www.w3.org/TR/notifications/.
  *
- * @constructor
+ * This is a little funky because we use it to generate mock Notification
+ * objects for overall mock runtime state.
  */
-export function MockNotification() {
-  function mock(title, opts) {
-    if (opts === undefined) {
-      opts = {};
-    }
+export class MockNotification {
+  /**
+   * @param {string} title
+   * @param {!NotificationOptions=} opts
+   */
+  constructor(title, opts = {}) {
     this.title = title;
     this.body = opts.body || '';
-    mock.count++;
-    mock.lastCall = Object.assign({'title': title}, opts);
-    mock.calls.push(mock.lastCall);
+    MockNotification.count++;
+    MockNotification.lastCall = Object.assign({'title': title}, opts);
+    MockNotification.calls.push(MockNotification.lastCall);
   }
-  mock.prototype.close = function() {
-    mock.count--;
-  };
 
-  // We are missing requestPermission(), because hterm doesn't call it if
-  // permission == 'granted'.
-  mock.permission = 'granted';
-  mock.count = 0;
-  mock.calls = [];
-
-  return mock;
+  /** Close the notification. */
+  close() {
+    MockNotification.count--;
+  }
 }
+
+// We are missing requestPermission(), because hterm doesn't call it if
+// permission == 'granted'.
+MockNotification.permission = 'granted';
+MockNotification.count = 0;
+MockNotification.lastCall = null;
+MockNotification.calls = [];
 
 /**
  * Handle for original Notification object.
@@ -49,7 +47,10 @@ MockNotification.origNotification = Notification;
  * @suppress {checkTypes}
  */
 MockNotification.start = function() {
-  Notification = new MockNotification();
+  MockNotification.count = 0;
+  MockNotification.lastCall = null;
+  MockNotification.calls = [];
+  Notification = /** @type {*} */ (MockNotification);
 };
 
 /**

@@ -12,52 +12,51 @@ import {hterm} from '../index.js';
  * Simple mock Terminal object for an IO object's needs.
  *
  * These tests focus on the IO object itself rather than integration with the
- *
- * @constructor
- * @extends {hterm.Terminal}
+ * Terminal object.
  */
-const MockTerminalForIO = function() {
-  this.overlayVisible = false;
-  this.showCount = 0;
-  this.overlayMessage = '';
-  this.profileName = '';
-  this.buffer = '';
-  // This comes last.
-  this.io = new hterm.Terminal.IO(this);
-};
+class MockTerminalForIO {
+  constructor() {
+    this.overlayVisible = false;
+    this.showCount = 0;
+    this.overlayMessage = '';
+    this.profileName = '';
+    this.buffer = '';
+    // This comes last.
+    // TODO(vapier): Define a proper interface for hterm.Terminal & this mock
+    // class to implement, and for hterm.Terminal.IO to expect.
+    this.io = new hterm.Terminal.IO(
+        /** @type {!hterm.Terminal} */ (/** @type {*} */ (this)));
+  }
 
-/**
- * @param {string|!Node} message
- * @param {?number=} timeout
- * @override
- */
-MockTerminalForIO.prototype.showOverlay = function(message, timeout) {
-  this.showCount++;
-  // For timeouts, we'll track the final state (i.e. after the timeout).
-  this.overlayVisible = (timeout === null);
-  this.overlayMessage = message;
-};
+  /**
+   * @param {string|!Node} message
+   * @param {?number=} timeout
+   */
+  showOverlay(message, timeout) {
+    this.showCount++;
+    // For timeouts, we'll track the final state (i.e. after the timeout).
+    this.overlayVisible = (timeout === null);
+    this.overlayMessage = message;
+  }
 
-/** @override */
-MockTerminalForIO.prototype.hideOverlay = function() {
-  this.overlayVisible = false;
-};
+  hideOverlay() {
+    this.overlayVisible = false;
+  }
 
-/**
- * @param {string} profileName
- * @override
- */
-MockTerminalForIO.prototype.setProfile = function(profileName) {
-  this.profileName = profileName;
-};
+  /**
+   * @param {string} profileName
+   */
+  setProfile(profileName) {
+    this.profileName = profileName;
+  }
 
-/**
- * @param {string} str
- * @override
- */
-MockTerminalForIO.prototype.interpret = function(str) {
-  this.buffer += str;
-};
+  /**
+   * @param {string} str
+   */
+  interpret(str) {
+    this.buffer += str;
+  }
+}
 
 /**
  * Create a new IO object for every test.
