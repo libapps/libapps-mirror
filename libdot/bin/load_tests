@@ -114,7 +114,7 @@ def test_runner_main(argv, path, serve=False, mkdeps=None):
     if not browser:
         browser = libdot.headless_chrome.chrome_setup()
 
-    start_time = datetime.datetime.utcnow()
+    start_time = datetime.datetime.now(datetime.UTC)
 
     # Kick off server if needed.
     if serve:
@@ -188,7 +188,7 @@ def test_runner_main(argv, path, serve=False, mkdeps=None):
             else:
                 server.terminate()
 
-    end_time = datetime.datetime.utcnow()
+    end_time = datetime.datetime.now(datetime.UTC)
     delta = end_time - start_time
     logging.info("Tests took %s", delta)
 
