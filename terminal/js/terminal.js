@@ -28,18 +28,161 @@ window.preferenceManager;
  *
  * The Terminal command uses the terminalPrivate extension API to create and
  * use the vmshell process on a ChromeOS machine.
- *
- * @param {!hterm.Terminal} term
- * @constructor
  */
-terminal.Command = function(term) {
-  this.term_ = term;
-  this.io_ = this.term_.io;
-  // We pass this ID to chrome to use for startup text which is sent before the
-  // vsh process is created and we receive an ID from openVmShellProcess.
-  this.id_ = Math.random().toString().substring(2);
-  this.isFirstOutput_ = false;
-};
+class Command {
+  /**
+   * @param {!hterm.Terminal} term
+   */
+  constructor(term) {
+    this.term_ = term;
+    this.io_ = this.term_.io;
+    // We pass this ID to chrome to use for startup text which is sent before
+    // the vsh process is created and we receive an ID from openVmShellProcess.
+    this.id_ = Math.random().toString().substring(2);
+    this.isFirstOutput_ = false;
+  }
+
+  /**
+   * Called when an event from the vmshell process is detected.
+   *
+   * @param {string} id Id of the process the event came from.
+   * @param {string} type Type of the event.
+   *             'stdout': Process output detected.
+   *             'exit': Process has exited.
+   * @param {string|!ArrayBuffer} data Data that was detected on process output.
+   */
+  onProcessOutput_(id, type, data) {
+    if (id !== this.id_) {
+      return;
+    }
+
+    // When terminal starts, the first message may be type 'exit' if the process
+    // fails to start.  In this case, we don't want to close the tab since we
+    // can display an error message to the user.
+    if (type == 'exit' && !this.isFirstOutput_) {
+      this.exit(0);
+      return;
+    }
+
+    if (data instanceof ArrayBuffer) {
+      this.io_.writeUTF8(data);
+    } else {
+      // Older version of terminal private api gives strings.
+      //
+      // TODO(1260289): Remove this.
+      this.io_.print(data);
+    }
+    this.isFirstOutput_ = false;
+  }
+
+  /**
+   * Start the terminal command.
+   *
+   * @param {!LaunchInfo} launchInfo
+   */
+  run(launchInfo) {
+    if (!chrome.terminalPrivate) {
+      this.io_.println(
+          'Launching terminal failed: chrome.terminalPrivate not found');
+      this.exit(1);
+      return;
+    }
+
+    chrome.terminalPrivate.onProcessOutput.addListener(
+        this.onProcessOutput_.bind(this));
+
+    const pidInit = (id) => {
+      if (id === undefined) {
+        this.io_.println(
+            `Launching vmshell failed: ${lib.f.lastError('')}`);
+        this.exit(1);
+        return;
+      }
+
+      window.onbeforeunload = this.onBeforeUnload_.bind(this);
+      this.id_ = id;
+      this.isFirstOutput_ = true;
+
+      this.io_.onVTKeystroke = this.io_.sendString =
+          this.sendString_.bind(this);
+      this.io_.onTerminalResize = this.onTerminalResize_.bind(this);
+      document.body.onunload = this.close_.bind(this);
+
+      // Setup initial window size.
+      this.onTerminalResize_(
+          this.io_.terminal_.screenSize.width,
+          this.io_.terminal_.screenSize.height);
+    };
+
+    if (launchInfo.crosh) {
+      chrome.terminalPrivate.openTerminalProcess('crosh', [], pidInit);
+    } else {
+      const args = [`--startup_id=${this.id_}`, ...launchInfo.vsh.args];
+      chrome.terminalPrivate.openVmshellProcess(args, (id) => {
+        pidInit(id);
+        launchInfo.vsh.terminalId = id;
+      });
+    }
+  }
+
+  /**
+   * Registers with window.onbeforeunload and runs when page is unloading.
+   *
+   * @param {?Event} e Before unload event.
+   */
+  onBeforeUnload_(e) {
+    // Set e.returnValue to any string for chrome to display a warning.
+    e.returnValue = '';
+  }
+
+  /**
+   * Send a string to the terminal process.
+   *
+   * @param {string} string The string to send.
+   */
+  sendString_(string) {
+    chrome.terminalPrivate.sendInput(this.id_, string);
+  }
+
+  /**
+   * Closes the terminal and exits the command.
+   */
+  close_() {
+    chrome.terminalPrivate.closeTerminalProcess(this.id_);
+    this.id_ = null;
+  }
+
+  /**
+   * Notify process about new terminal size.
+   *
+   * @param {string|number} width The new terminal width.
+   * @param {string|number} height The new terminal height.
+   */
+  onTerminalResize_(width, height) {
+    chrome.terminalPrivate.onTerminalResize(
+        this.id_, Number(width), Number(height), function(success) {
+          if (!success) {
+            console.warn('terminalPrivate.onTerminalResize failed');
+          }
+        });
+  }
+
+  /**
+   * Exit the terminal command.
+   *
+   * @param {number} code Exit code, 0 for success.
+   */
+  exit(code) {
+    this.close_();
+    window.onbeforeunload = null;
+
+    if (code === 0 && this.term_.getPrefs().get('close-on-exit')) {
+      window.close();
+    }
+  }
+}
+
+terminal.Command = Command;
 
 /**
  * Return a formatted message in the current locale.
@@ -166,144 +309,6 @@ terminal.init = async function(element, launchInfo) {
   ]);
 
   return term;
-};
-
-/**
- * Called when an event from the vmshell process is detected.
- *
- * @param {string} id Id of the process the event came from.
- * @param {string} type Type of the event.
- *             'stdout': Process output detected.
- *             'exit': Process has exited.
- * @param {string|!ArrayBuffer} data Data that was detected on process output.
- */
-terminal.Command.prototype.onProcessOutput_ = function(id, type, data) {
-  if (id !== this.id_) {
-    return;
-  }
-
-  // When terminal starts, the first message may be type 'exit' if the process
-  // fails to start.  In this case, we don't want to close the tab since we
-  // can display an error message to the user.
-  if (type == 'exit' && !this.isFirstOutput_) {
-    this.exit(0);
-    return;
-  }
-
-  if (data instanceof ArrayBuffer) {
-    this.io_.writeUTF8(data);
-  } else {
-    // Older version of terminal private api gives strings.
-    //
-    // TODO(1260289): Remove this.
-    this.io_.print(data);
-  }
-  this.isFirstOutput_ = false;
-};
-
-/**
- * Start the terminal command.
- *
- * @param {!LaunchInfo} launchInfo
- */
-terminal.Command.prototype.run = function(launchInfo) {
-  if (!chrome.terminalPrivate) {
-    this.io_.println(
-        'Launching terminal failed: chrome.terminalPrivate not found');
-    this.exit(1);
-    return;
-  }
-
-  chrome.terminalPrivate.onProcessOutput.addListener(
-      this.onProcessOutput_.bind(this));
-
-  const pidInit = (id) => {
-    if (id === undefined) {
-      this.io_.println(
-          `Launching vmshell failed: ${lib.f.lastError('')}`);
-      this.exit(1);
-      return;
-    }
-
-    window.onbeforeunload = this.onBeforeUnload_.bind(this);
-    this.id_ = id;
-    this.isFirstOutput_ = true;
-
-    this.io_.onVTKeystroke = this.io_.sendString = this.sendString_.bind(this);
-    this.io_.onTerminalResize = this.onTerminalResize_.bind(this);
-    document.body.onunload = this.close_.bind(this);
-
-    // Setup initial window size.
-    this.onTerminalResize_(
-        this.io_.terminal_.screenSize.width,
-        this.io_.terminal_.screenSize.height);
-  };
-
-  if (launchInfo.crosh) {
-    chrome.terminalPrivate.openTerminalProcess('crosh', [], pidInit);
-  } else {
-    const args = [`--startup_id=${this.id_}`, ...launchInfo.vsh.args];
-    chrome.terminalPrivate.openVmshellProcess(args, (id) => {
-      pidInit(id);
-      launchInfo.vsh.terminalId = id;
-    });
-  }
-};
-
-/**
- * Registers with window.onbeforeunload and runs when page is unloading.
- *
- * @param {?Event} e Before unload event.
- */
-terminal.Command.prototype.onBeforeUnload_ = function(e) {
-  // Set e.returnValue to any string for chrome to display a warning.
-  e.returnValue = '';
-};
-
-/**
- * Send a string to the terminal process.
- *
- * @param {string} string The string to send.
- */
-terminal.Command.prototype.sendString_ = function(string) {
-  chrome.terminalPrivate.sendInput(this.id_, string);
-};
-
-/**
- * Closes the terminal and exits the command.
- */
-terminal.Command.prototype.close_ = function() {
-  chrome.terminalPrivate.closeTerminalProcess(this.id_);
-  this.id_ = null;
-};
-
-/**
- * Notify process about new terminal size.
- *
- * @param {string|number} width The new terminal width.
- * @param {string|number} height The new terminal height.
- */
-terminal.Command.prototype.onTerminalResize_ = function(width, height) {
-  chrome.terminalPrivate.onTerminalResize(
-      this.id_, Number(width), Number(height), function(success) {
-        if (!success) {
-          console.warn('terminalPrivate.onTerminalResize failed');
-        }
-      });
-};
-
-/**
- * Exit the terminal command.
- *
- * @param {number} code Exit code, 0 for success.
- */
-terminal.Command.prototype.exit = function(code) {
-  this.close_();
-  window.onbeforeunload = null;
-
-  if (code === 0 && this.term_.getPrefs().get('close-on-exit')) {
-    window.close();
-  }
 };
 
 /**
