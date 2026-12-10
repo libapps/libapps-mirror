@@ -414,504 +414,1238 @@ function getFileWriter(name, options) {
 
 /**
  * The command line sftp client.
- *
- * @param {!CommandInstance} commandInstance The command instance to bind.
- * @param {!Object=} opts Various options.
- * @constructor
  */
-export function Cli(commandInstance, {localStorage} = {}) {
-  // The nassh command instance we're bound to.
-  this.commandInstance_ = commandInstance;
+export class Cli {
+  /**
+   * @param {!CommandInstance} commandInstance The command instance to bind.
+   * @param {!Object=} opts Various options.
+   */
+  constructor(commandInstance, {localStorage} = {}) {
+    // The nassh command instance we're bound to.
+    this.commandInstance_ = commandInstance;
 
-  // Various prefs that persist across sessions.
-  this.prefs_ = new PreferenceManager(this.commandInstance_.syncStorage);
-  if (localStorage === undefined) {
-    localStorage = new lib.Storage.Local();
-  }
-  this.localPrefs_ = new LocalPreferenceManager(localStorage);
-
-  // The user's terminal.
-  // A local shortcut since we use it often in this class.
-  this.io = this.commandInstance_.io;
-  this.terminal = this.io.terminal_;
-
-  // The sftpClient object.
-  // A local shortcut since we use it often in this class.
-  this.client = this.commandInstance_.sftpClient;
-
-  // The initial remote path for the sftp client.  The user can change at
-  // runtime via the `cd` command.
-  this.cwd = './';
-
-  // The initial local path for the sftp client.  The user can change at
-  // runtime via the `lcd` command.
-  /** @type {?FileSystemDirectoryHandle} */
-  this.lcwd = null;
-
-  // The pending user line buffer.
-  this.stdin_ = '';
-
-  // The undisplayed user input.
-  this.buffered_ = '';
-  this.holdInput_ = false;
-
-  // Used to manually break a connection.
-  this.killCount_ = 0;
-
-  // Swallow unhandled errors.  This is good for release, but not for testing.
-  this.swallowErrors_ = globalThis.chai === undefined;
-
-  // Command line history.
-  this.history_ = [];
-  this.historyPosition_ = -1;
-  this.historyStash_ = '';
-
-  // The color settings for this session.  Enabled by default.
-  this.colorMap_ = {};
-  this.toggleColors_(true);
-
-  // The prompt settings for this session.
-  this.prompt_ = null;
-
-  // Whether the user has interrupted long running commands.
-  this.userInterrupted_ = false;
-
-  // Bind user input functions.
-  this.io.sendString = this.io.onVTKeystroke =
-      /** @type {function(this:hterm.Terminal.IO, string)} */ (
-          this.onInput_.bind(this));
-
-  // Set up keyboard shortcuts.
-  this.terminal.keyboard.bindings.addBindings({
-    'Ctrl+C': this.onCtrlCKey_.bind(this),
-    'Ctrl+D': this.onCtrlDKey_.bind(this),
-    'Ctrl+H': this.onBackspaceKey_.bind(this),
-    'Ctrl+I': this.onTabKey_.bind(this),
-    // Open the brower's downloads page.
-    'Ctrl+J': hterm.Keyboard.KeyActions.PASS,
-    'Ctrl+L': this.onCtrlLKey_.bind(this),
-    'Ctrl+U': this.onCtrlUKey_.bind(this),
-    'Ctrl+W': this.onCtrlWKey_.bind(this),
-    'Ctrl+220': this.onCtrlBackslashKey_.bind(this),
-    'Backspace': this.onBackspaceKey_.bind(this),
-    'Delete': hterm.Keyboard.KeyActions.CANCEL,
-    'Tab': this.onTabKey_.bind(this),
-    'Up': this.onUpArrowKey_.bind(this),
-    'Down': this.onDownArrowKey_.bind(this),
-    'Left': hterm.Keyboard.KeyActions.CANCEL,
-    'Right': hterm.Keyboard.KeyActions.CANCEL,
-    'PgDown': hterm.Keyboard.KeyActions.CANCEL,
-    'PgUp': hterm.Keyboard.KeyActions.CANCEL,
-    'Home': hterm.Keyboard.KeyActions.CANCEL,
-    'End': hterm.Keyboard.KeyActions.CANCEL,
-  });
-
-  // Take care of translating the available commands.
-  this.commands_ = this.translateCommands(Cli.commands);
-}
-
-/**
- * Start the nasftp command.
- */
-Cli.prototype.run = async function() {
-  await this.prefs_.readStorage();
-  await this.localPrefs_.readStorage();
-
-  const prompt = this.prefs_.get('prompt');
-  if (typeof prompt === 'string') {
-    this.prompt_ = prompt;
-  } else {
-    this.prefs_.reset('prompt');
-  }
-
-  if (!this.prefs_.getBoolean('color')) {
-    // Assume colors default to on, so we only have to turn them off.
-    this.toggleColors_(false);
-  }
-
-  const history = this.localPrefs_.get('history');
-  if (Array.isArray(history)) {
-    // Create a copy so we don't mutate the value in storage.
-    this.history_ = [...history];
-  } else {
-    this.localPrefs_.reset('history');
-  }
-
-  // Now that we're ready, show the user the prompt.
-  this.showPrompt_();
-};
-
-/**
- * Convert control characters to avoid the terminal interpreting them.
- *
- * Unicode provides a Control Pictures block for graphically displaying these.
- *
- * @param {string=} string The string to filter.
- * @return {string} The escaped string for printing.
- */
-Cli.prototype.escapeString_ = function(string = '') {
-  const map = (ch) => {
-    const cp = ch.codePointAt(0);
-    return String.fromCodePoint(cp == 0x7f ? 0x2421 : cp + 0x2400);
-  };
-  // eslint-disable-next-line no-control-regex
-  return string.replace(/[\x00-\x08\x0a-\x1f\x7f]/g, map);
-};
-
-/**
- * Format a number for humans to read using SI units.
- *
- * @param {number} number The number to format.
- * @return {string} The formatted number.
- */
-Cli.format_ = function(number) {
-  const sfx = 'BKMGTPEZY';
-  let i = 1;
-  while (i < sfx.length && Math.pow(1024, i) < number) {
-    ++i;
-  }
-  --i;
-  if (i == 0) {
-    return `${number} B`;
-  } else {
-    number = Math.round(number / Math.pow(1024, i) * 10) / 10;
-    return `${number} ${sfx[i]}iB`;
-  }
-};
-
-/**
- * Convert control characters to avoid the terminal interpreting them.
- *
- * Unicode provides a Control Pictures block for graphically displaying these.
- *
- * @param {string=} string The string to filter and display.
- */
-Cli.prototype.rawprint_ = function(string = '') {
-  this.io.print(this.escapeString_(string));
-};
-
-/**
- * Like rawprint_, but includes a newline.
- *
- * @param {string} string The string to filter and display.
- */
-Cli.prototype.rawprintln_ = function(string) {
-  this.rawprint_(string);
-  this.io.println('');
-};
-
-/**
- * Run a specific internal command.
- *
- * @param {string|!Array<string>} userArgs The command to run.
- * @return {!Promise} A promise that resolves once the command finishes.
- */
-Cli.prototype.dispatchCommand_ = function(userArgs) {
-  let args;
-  if (typeof userArgs == 'string') {
-    // The existing func isn't great, but it's better than nothing.
-    const cmdline = splitCommandLine(userArgs);
-    args = cmdline.args;
-  } else if (Array.isArray(userArgs)) {
-    args = Array.from(userArgs);
-  }
-  const cmd = args.shift();
-  args.cmd = cmd;
-
-  if (!this.commands_.hasOwnProperty(cmd)) {
-    return Promise.reject(cmd);
-  }
-  const handler = this.commands_[cmd];
-
-  const showCrash = (e) => {
-    this.showError_(localize('NASFTP_ERROR_INTERNAL', [e]));
-    const lines = e.stack.split(/[\r\n]/);
-    lines.forEach((line) => this.rawprintln_(line));
-  };
-
-  try {
-    return handler.call(this, args)
-      .catch((response) => {
-        if (response instanceof StatusError) {
-          this.showSftpStatusError_(response, args.cmd);
-        } else {
-          // Don't swallow test failures, but diagnosis the others via the
-          // command output.  This avoids bugs in one command crashing the
-          // entire program.
-          if (!this.swallowErrors_) {
-            throw response;
-          }
-          showCrash(response);
-        }
-      });
-  } catch (e) {
-    if (!this.swallowErrors_) {
-      throw e;
+    // Various prefs that persist across sessions.
+    this.prefs_ = new PreferenceManager(this.commandInstance_.syncStorage);
+    if (localStorage === undefined) {
+      localStorage = new lib.Storage.Local();
     }
-    showCrash(e);
-    return Promise.reject();
-  }
-};
+    this.localPrefs_ = new LocalPreferenceManager(localStorage);
 
-/**
- * Process a single character from the user.
- *
- * If the user hasn't committed the command (hit enter), queue into stdin.
- *
- * @param {string} ch The character to process.
- * @return {!Promise} A promise that resolves once the command finishes.
- */
-Cli.prototype.onInputChar_ = function(ch) {
-  // New input means we reset the force quit counter.
-  this.killCount_ = 0;
+    // The user's terminal.
+    // A local shortcut since we use it often in this class.
+    this.io = this.commandInstance_.io;
+    this.terminal = this.io.terminal_;
 
-  // Wait for the command to commit (hit enter).
-  if (ch == '\n' || ch == '\r') {
-    this.io.println('');
+    // The sftpClient object.
+    // A local shortcut since we use it often in this class.
+    this.client = this.commandInstance_.sftpClient;
 
-    // Strip leading & trailing whitespace before processing.
-    let data = this.stdin_.replace(/^\s*/, '');
-    data = data.replace(/\s*$/, '');
+    // The initial remote path for the sftp client.  The user can change at
+    // runtime via the `cd` command.
+    this.cwd = './';
 
-    return new Promise((resolve) => {
-      /**
-       * Finish up the command processing.
-       *
-       * @param {!Event=} e When called by unhandledrejection,
-       *     the event with the uncaught promise that we need to handle.
-       */
-      const finishCommand = (e) => {
-        globalThis.removeEventListener('unhandledrejection', finishCommand);
-        resolve();
+    // The initial local path for the sftp client.  The user can change at
+    // runtime via the `lcd` command.
+    /** @type {?FileSystemDirectoryHandle} */
+    this.lcwd = null;
 
-        if (e) {
-          if (e.reason instanceof StatusError) {
-            this.showSftpStatusError_(e.reason, data);
-          } else {
-            this.showError_(localize('NASFTP_ERROR_INTERNAL', [e.reason]));
-          }
-        }
+    // The pending user line buffer.
+    this.stdin_ = '';
 
-        // Add non-empty non-recent-duplicate entries into the history.
-        if (this.stdin_.length && this.history_[0] !== this.stdin_) {
-          this.history_.unshift(this.stdin_);
-          if (this.history_.length > 100) {
-            this.history_.length = 100;
-          }
-          // Create a copy so we don't mutate the value in storage.
-          this.localPrefs_.set('history', [...this.history_]);
-        }
-        this.historyPosition_ = -1;
-        this.stdin_ = '';
-
-        // If we've exited, don't show anything more.
-        if (this.commandInstance_.exited_) {
-          return;
-        }
-
-        // Once we've finished processing the single command, show the prompt.
-        this.showPrompt_();
-        // If the user interrupted us, clear all queued/pending data too.
-        if (this.userInterrupted_) {
-          this.buffered_ = '';
-        }
-        this.userInterrupted_ = false;
-      };
-
-      // If the subcommand uses an async handler that rejects or crashes,
-      // catch it and recover gracefully.
-      globalThis.addEventListener('unhandledrejection', finishCommand);
-
-      // Dispatch the command and wait for it to finish.
-      return this.dispatchCommand_(data)
-        .catch((cmd) => {
-          // Don't warn when the user just hits enter w/out a command.
-          if (cmd) {
-            this.showError_(localize('NASFTP_ERROR_UNKNOWN_CMD', [cmd]));
-          }
-        })
-        .finally(finishCommand);
-    });
-  } else {
-    // Eat various unprintable chars.  Queue the rest into stdin.
-    if (ch.codePointAt(0) >= 0x20) {
-      this.stdin_ += ch;
-      this.io.print(ch);
-    }
-    return Promise.resolve();
-  }
-};
-
-/**
- * Callback when user has sent us data.
- *
- * e.g. When typing on the keyboard or pasting strings.
- *
- * @param {string} string The string of characters to process.
- * @return {!Promise<void>} A promise that resolves once all processing is done.
- */
-Cli.prototype.onInput_ = async function(string) {
-  // If we got an empty event, just return;
-  if (string.length == 0) {
-    return;
-  }
-  this.buffered_ += string;
-
-  // If we're in the middle of processing a command, only queue new input.
-  if (this.holdInput_) {
-    return;
-  }
-
-  this.holdInput_ = true;
-  try {
-    while (this.buffered_.length) {
-      // Note: This splits UTF-16 surrogate pairs incorrectly.  However, this
-      // shouldn't be a problem in practice as we only run commands based on
-      // newlines, and the commands should only match on complete strings.
-      const ch = this.buffered_[0];
-      this.buffered_ = this.buffered_.slice(1);
-
-      await this.onInputChar_(ch);
-    }
-  } finally {
+    // The undisplayed user input.
+    this.buffered_ = '';
     this.holdInput_ = false;
+
+    // Used to manually break a connection.
+    this.killCount_ = 0;
+
+    // Swallow unhandled errors.  This is good for release, but not for testing.
+    this.swallowErrors_ = globalThis.chai === undefined;
+
+    // Command line history.
+    this.history_ = [];
+    this.historyPosition_ = -1;
+    this.historyStash_ = '';
+
+    // The color settings for this session.  Enabled by default.
+    this.colorMap_ = {};
+    this.toggleColors_(true);
+
+    // The prompt settings for this session.
+    this.prompt_ = null;
+
+    // Whether the user has interrupted long running commands.
+    this.userInterrupted_ = false;
+
+    // Bind user input functions.
+    this.io.sendString = this.io.onVTKeystroke =
+        /** @type {function(this:hterm.Terminal.IO, string)} */ (
+            this.onInput_.bind(this));
+
+    // Set up keyboard shortcuts.
+    this.terminal.keyboard.bindings.addBindings({
+      'Ctrl+C': this.onCtrlCKey_.bind(this),
+      'Ctrl+D': this.onCtrlDKey_.bind(this),
+      'Ctrl+H': this.onBackspaceKey_.bind(this),
+      'Ctrl+I': this.onTabKey_.bind(this),
+      // Open the brower's downloads page.
+      'Ctrl+J': hterm.Keyboard.KeyActions.PASS,
+      'Ctrl+L': this.onCtrlLKey_.bind(this),
+      'Ctrl+U': this.onCtrlUKey_.bind(this),
+      'Ctrl+W': this.onCtrlWKey_.bind(this),
+      'Ctrl+220': this.onCtrlBackslashKey_.bind(this),
+      'Backspace': this.onBackspaceKey_.bind(this),
+      'Delete': hterm.Keyboard.KeyActions.CANCEL,
+      'Tab': this.onTabKey_.bind(this),
+      'Up': this.onUpArrowKey_.bind(this),
+      'Down': this.onDownArrowKey_.bind(this),
+      'Left': hterm.Keyboard.KeyActions.CANCEL,
+      'Right': hterm.Keyboard.KeyActions.CANCEL,
+      'PgDown': hterm.Keyboard.KeyActions.CANCEL,
+      'PgUp': hterm.Keyboard.KeyActions.CANCEL,
+      'Home': hterm.Keyboard.KeyActions.CANCEL,
+      'End': hterm.Keyboard.KeyActions.CANCEL,
+    });
+
+    // Take care of translating the available commands.
+    this.commands_ = this.translateCommands(Cli.commands);
   }
-};
 
-/**
- * Callback for handling interrupt requests (Ctrl+C).
- *
- * @return {!hterm.Keyboard.KeyActions}
- */
-Cli.prototype.onCtrlCKey_ = function() {
-  // If we're processing a command still, don't do anything.
-  if (this.holdInput_) {
-    this.userInterrupted_ = true;
-    this.io.println('^C');
+  /**
+   * Start the nasftp command.
+   */
+  async run() {
+    await this.prefs_.readStorage();
+    await this.localPrefs_.readStorage();
 
-    return hterm.Keyboard.KeyActions.CANCEL;
+    const prompt = this.prefs_.get('prompt');
+    if (typeof prompt === 'string') {
+      this.prompt_ = prompt;
+    } else {
+      this.prefs_.reset('prompt');
+    }
+
+    if (!this.prefs_.getBoolean('color')) {
+      // Assume colors default to on, so we only have to turn them off.
+      this.toggleColors_(false);
+    }
+
+    const history = this.localPrefs_.get('history');
+    if (Array.isArray(history)) {
+      // Create a copy so we don't mutate the value in storage.
+      this.history_ = [...history];
+    } else {
+      this.localPrefs_.reset('history');
+    }
+
+    // Now that we're ready, show the user the prompt.
+    this.showPrompt_();
   }
 
-  this.stdin_ = '';
-  this.io.println('^C');
-  this.showPrompt_();
-
-  return hterm.Keyboard.KeyActions.CANCEL;
-};
-
-/**
- * Callback for handling end-of-input requests (Ctrl+D).
- *
- * @return {!hterm.Keyboard.KeyActions}
- */
-Cli.prototype.onCtrlDKey_ = function() {
-  // If we're processing a command still, don't do anything.
-  if (this.holdInput_) {
-    return hterm.Keyboard.KeyActions.CANCEL;
+  /**
+   * Convert control characters to avoid the terminal interpreting them.
+   *
+   * Unicode provides a Control Pictures block for graphically displaying these.
+   *
+   * @param {string=} string The string to filter.
+   * @return {string} The escaped string for printing.
+   */
+  escapeString_(string = '') {
+    const map = (ch) => {
+      const cp = ch.codePointAt(0);
+      return String.fromCodePoint(cp == 0x7f ? 0x2421 : cp + 0x2400);
+    };
+    // eslint-disable-next-line no-control-regex
+    return string.replace(/[\x00-\x08\x0a-\x1f\x7f]/g, map);
   }
 
-  if (this.stdin_ == '') {
+  /**
+   * Format a number for humans to read using SI units.
+   *
+   * @param {number} number The number to format.
+   * @return {string} The formatted number.
+   */
+  static format_(number) {
+    const sfx = 'BKMGTPEZY';
+    let i = 1;
+    while (i < sfx.length && Math.pow(1024, i) < number) {
+      ++i;
+    }
+    --i;
+    if (i == 0) {
+      return `${number} B`;
+    } else {
+      number = Math.round(number / Math.pow(1024, i) * 10) / 10;
+      return `${number} ${sfx[i]}iB`;
+    }
+  }
+
+  /**
+   * Convert control characters to avoid the terminal interpreting them.
+   *
+   * Unicode provides a Control Pictures block for graphically displaying these.
+   *
+   * @param {string=} string The string to filter and display.
+   */
+  rawprint_(string = '') {
+    this.io.print(this.escapeString_(string));
+  }
+
+  /**
+   * Like rawprint_, but includes a newline.
+   *
+   * @param {string} string The string to filter and display.
+   */
+  rawprintln_(string) {
+    this.rawprint_(string);
     this.io.println('');
-    Cli.commandQuit_.call(this, []);
   }
 
-  return hterm.Keyboard.KeyActions.CANCEL;
-};
+  /**
+   * Run a specific internal command.
+   *
+   * @param {string|!Array<string>} userArgs The command to run.
+   * @return {!Promise} A promise that resolves once the command finishes.
+   */
+  dispatchCommand_(userArgs) {
+    let args;
+    if (typeof userArgs == 'string') {
+      // The existing func isn't great, but it's better than nothing.
+      const cmdline = splitCommandLine(userArgs);
+      args = cmdline.args;
+    } else if (Array.isArray(userArgs)) {
+      args = Array.from(userArgs);
+    }
+    const cmd = args.shift();
+    args.cmd = cmd;
 
-/**
- * Callback for handling clear screen requests (Ctrl+L).
- *
- * @return {!hterm.Keyboard.KeyActions}
- */
-Cli.prototype.onCtrlLKey_ = function() {
-  // If we're processing a command still, don't do anything.
-  if (this.holdInput_) {
+    if (!this.commands_.hasOwnProperty(cmd)) {
+      return Promise.reject(cmd);
+    }
+    const handler = this.commands_[cmd];
+
+    const showCrash = (e) => {
+      this.showError_(localize('NASFTP_ERROR_INTERNAL', [e]));
+      const lines = e.stack.split(/[\r\n]/);
+      lines.forEach((line) => this.rawprintln_(line));
+    };
+
+    try {
+      return handler.call(this, args)
+        .catch((response) => {
+          if (response instanceof StatusError) {
+            this.showSftpStatusError_(response, args.cmd);
+          } else {
+            // Don't swallow test failures, but diagnosis the others via the
+            // command output.  This avoids bugs in one command crashing the
+            // entire program.
+            if (!this.swallowErrors_) {
+              throw response;
+            }
+            showCrash(response);
+          }
+        });
+    } catch (e) {
+      if (!this.swallowErrors_) {
+        throw e;
+      }
+      showCrash(e);
+      return Promise.reject();
+    }
+  }
+
+  /**
+   * Process a single character from the user.
+   *
+   * If the user hasn't committed the command (hit enter), queue into stdin.
+   *
+   * @param {string} ch The character to process.
+   * @return {!Promise} A promise that resolves once the command finishes.
+   */
+  onInputChar_(ch) {
+    // New input means we reset the force quit counter.
+    this.killCount_ = 0;
+
+    // Wait for the command to commit (hit enter).
+    if (ch == '\n' || ch == '\r') {
+      this.io.println('');
+
+      // Strip leading & trailing whitespace before processing.
+      let data = this.stdin_.replace(/^\s*/, '');
+      data = data.replace(/\s*$/, '');
+
+      return new Promise((resolve) => {
+        /**
+         * Finish up the command processing.
+         *
+         * @param {!Event=} e When called by unhandledrejection,
+         *     the event with the uncaught promise that we need to handle.
+         */
+        const finishCommand = (e) => {
+          globalThis.removeEventListener('unhandledrejection', finishCommand);
+          resolve();
+
+          if (e) {
+            if (e.reason instanceof StatusError) {
+              this.showSftpStatusError_(e.reason, data);
+            } else {
+              this.showError_(localize('NASFTP_ERROR_INTERNAL', [e.reason]));
+            }
+          }
+
+          // Add non-empty non-recent-duplicate entries into the history.
+          if (this.stdin_.length && this.history_[0] !== this.stdin_) {
+            this.history_.unshift(this.stdin_);
+            if (this.history_.length > 100) {
+              this.history_.length = 100;
+            }
+            // Create a copy so we don't mutate the value in storage.
+            this.localPrefs_.set('history', [...this.history_]);
+          }
+          this.historyPosition_ = -1;
+          this.stdin_ = '';
+
+          // If we've exited, don't show anything more.
+          if (this.commandInstance_.exited_) {
+            return;
+          }
+
+          // Once we've finished processing the single command, show the prompt.
+          this.showPrompt_();
+          // If the user interrupted us, clear all queued/pending data too.
+          if (this.userInterrupted_) {
+            this.buffered_ = '';
+          }
+          this.userInterrupted_ = false;
+        };
+
+        // If the subcommand uses an async handler that rejects or crashes,
+        // catch it and recover gracefully.
+        globalThis.addEventListener('unhandledrejection', finishCommand);
+
+        // Dispatch the command and wait for it to finish.
+        return this.dispatchCommand_(data)
+          .catch((cmd) => {
+            // Don't warn when the user just hits enter w/out a command.
+            if (cmd) {
+              this.showError_(localize('NASFTP_ERROR_UNKNOWN_CMD', [cmd]));
+            }
+          })
+          .finally(finishCommand);
+      });
+    } else {
+      // Eat various unprintable chars.  Queue the rest into stdin.
+      if (ch.codePointAt(0) >= 0x20) {
+        this.stdin_ += ch;
+        this.io.print(ch);
+      }
+      return Promise.resolve();
+    }
+  }
+
+  /**
+   * Callback when user has sent us data.
+   *
+   * e.g. When typing on the keyboard or pasting strings.
+   *
+   * @param {string} string The string of characters to process.
+   * @return {!Promise<void>} A promise that resolves once all processing is
+   *     done.
+   */
+  async onInput_(string) {
+    // If we got an empty event, just return;
+    if (string.length == 0) {
+      return;
+    }
+    this.buffered_ += string;
+
+    // If we're in the middle of processing a command, only queue new input.
+    if (this.holdInput_) {
+      return;
+    }
+
+    this.holdInput_ = true;
+    try {
+      while (this.buffered_.length) {
+        // Note: This splits UTF-16 surrogate pairs incorrectly.  However, this
+        // shouldn't be a problem in practice as we only run commands based on
+        // newlines, and the commands should only match on complete strings.
+        const ch = this.buffered_[0];
+        this.buffered_ = this.buffered_.slice(1);
+
+        await this.onInputChar_(ch);
+      }
+    } finally {
+      this.holdInput_ = false;
+    }
+  }
+
+  /**
+   * Callback for handling interrupt requests (Ctrl+C).
+   *
+   * @return {!hterm.Keyboard.KeyActions}
+   */
+  onCtrlCKey_() {
+    // If we're processing a command still, don't do anything.
+    if (this.holdInput_) {
+      this.userInterrupted_ = true;
+      this.io.println('^C');
+
+      return hterm.Keyboard.KeyActions.CANCEL;
+    }
+
+    this.stdin_ = '';
+    this.io.println('^C');
+    this.showPrompt_();
+
     return hterm.Keyboard.KeyActions.CANCEL;
   }
 
-  this.terminal.clearHome();
-  this.showPrompt_();
-  this.io.print(this.stdin_);
+  /**
+   * Callback for handling end-of-input requests (Ctrl+D).
+   *
+   * @return {!hterm.Keyboard.KeyActions}
+   */
+  onCtrlDKey_() {
+    // If we're processing a command still, don't do anything.
+    if (this.holdInput_) {
+      return hterm.Keyboard.KeyActions.CANCEL;
+    }
 
-  return hterm.Keyboard.KeyActions.CANCEL;
-};
-
-/**
- * Callback for handling clear line requests (Ctrl+U).
- *
- * @return {!hterm.Keyboard.KeyActions}
- */
-Cli.prototype.onCtrlUKey_ = function() {
-  // If we're processing a command still, don't do anything.
-  if (this.holdInput_) {
-    return hterm.Keyboard.KeyActions.CANCEL;
-  }
-
-  this.stdin_ = '';
-  this.terminal.eraseToLeft();
-  this.terminal.setCursorColumn(0);
-  this.showPrompt_();
-
-  return hterm.Keyboard.KeyActions.CANCEL;
-};
-
-/**
- * Callback for handling delete word requests (Ctrl+W).
- *
- * @return {!hterm.Keyboard.KeyActions}
- */
-Cli.prototype.onCtrlWKey_ = function() {
-  // If we're processing a command still, don't do anything.
-  if (this.holdInput_) {
-    return hterm.Keyboard.KeyActions.CANCEL;
-  }
-
-  // Delete the last word and any whitespace after it.
-  // If there are no words left, eat all the whitespace.
-  this.stdin_ = this.stdin_.replace(/(^\s+|[^\s]+)\s*$/, '');
-
-  this.terminal.eraseToLeft();
-  this.terminal.setCursorColumn(0);
-  this.showPrompt_();
-  this.io.print(this.stdin_);
-
-  return hterm.Keyboard.KeyActions.CANCEL;
-};
-
-/**
- * Callback for handling quit requests (Ctrl+\).
- *
- * @return {!hterm.Keyboard.KeyActions}
- */
-Cli.prototype.onCtrlBackslashKey_ = function() {
-  if (this.holdInput_) {
-    if (++this.killCount_ > 2) {
-      this.io.println(localize('NASFTP_FORCE_QUIT'));
+    if (this.stdin_ == '') {
+      this.io.println('');
       Cli.commandQuit_.call(this, []);
     }
-  }
 
-  return hterm.Keyboard.KeyActions.CANCEL;
-};
-
-/**
- * Callback for handling backspace keys.
- *
- * @return {!hterm.Keyboard.KeyActions}
- */
-Cli.prototype.onBackspaceKey_ = function() {
-  // If we're processing a command still, don't do anything.
-  if (this.holdInput_) {
     return hterm.Keyboard.KeyActions.CANCEL;
   }
 
-  if (this.stdin_.length) {
-    this.stdin_ = this.stdin_.slice(0, -1);
-    this.io.print('\b \b');
+  /**
+   * Callback for handling clear screen requests (Ctrl+L).
+   *
+   * @return {!hterm.Keyboard.KeyActions}
+   */
+  onCtrlLKey_() {
+    // If we're processing a command still, don't do anything.
+    if (this.holdInput_) {
+      return hterm.Keyboard.KeyActions.CANCEL;
+    }
+
+    this.terminal.clearHome();
+    this.showPrompt_();
+    this.io.print(this.stdin_);
+
+    return hterm.Keyboard.KeyActions.CANCEL;
   }
 
-  return hterm.Keyboard.KeyActions.CANCEL;
-};
+  /**
+   * Callback for handling clear line requests (Ctrl+U).
+   *
+   * @return {!hterm.Keyboard.KeyActions}
+   */
+  onCtrlUKey_() {
+    // If we're processing a command still, don't do anything.
+    if (this.holdInput_) {
+      return hterm.Keyboard.KeyActions.CANCEL;
+    }
+
+    this.stdin_ = '';
+    this.terminal.eraseToLeft();
+    this.terminal.setCursorColumn(0);
+    this.showPrompt_();
+
+    return hterm.Keyboard.KeyActions.CANCEL;
+  }
+
+  /**
+   * Callback for handling delete word requests (Ctrl+W).
+   *
+   * @return {!hterm.Keyboard.KeyActions}
+   */
+  onCtrlWKey_() {
+    // If we're processing a command still, don't do anything.
+    if (this.holdInput_) {
+      return hterm.Keyboard.KeyActions.CANCEL;
+    }
+
+    // Delete the last word and any whitespace after it.
+    // If there are no words left, eat all the whitespace.
+    this.stdin_ = this.stdin_.replace(/(^\s+|[^\s]+)\s*$/, '');
+
+    this.terminal.eraseToLeft();
+    this.terminal.setCursorColumn(0);
+    this.showPrompt_();
+    this.io.print(this.stdin_);
+
+    return hterm.Keyboard.KeyActions.CANCEL;
+  }
+
+  /**
+   * Callback for handling quit requests (Ctrl+\).
+   *
+   * @return {!hterm.Keyboard.KeyActions}
+   */
+  onCtrlBackslashKey_() {
+    if (this.holdInput_) {
+      if (++this.killCount_ > 2) {
+        this.io.println(localize('NASFTP_FORCE_QUIT'));
+        Cli.commandQuit_.call(this, []);
+      }
+    }
+
+    return hterm.Keyboard.KeyActions.CANCEL;
+  }
+
+  /**
+   * Callback for handling backspace keys.
+   *
+   * @return {!hterm.Keyboard.KeyActions}
+   */
+  onBackspaceKey_() {
+    // If we're processing a command still, don't do anything.
+    if (this.holdInput_) {
+      return hterm.Keyboard.KeyActions.CANCEL;
+    }
+
+    if (this.stdin_.length) {
+      this.stdin_ = this.stdin_.slice(0, -1);
+      this.io.print('\b \b');
+    }
+
+    return hterm.Keyboard.KeyActions.CANCEL;
+  }
+
+  /**
+   * Complete a CLI command.
+   *
+   * Match partial command names like "he" into "help".
+   *
+   * @param {string} input The argument to complete.
+   * @return {!Cli.Completion} The set of commands that matcht he input.
+   */
+  completeCommand_(input) {
+    const matches = [];
+    for (const command in this.commands_) {
+      // Hack: don't expand internal commands unless explicitly requested.
+      if (input.length == 0 && command.startsWith('_')) {
+        continue;
+      }
+
+      // Add commands that match the user's input.
+      if (command.startsWith(input)) {
+        matches.push(command);
+      }
+    }
+    return /** @type {!Cli.Completion} */ ({arg: input, matches});
+  }
+
+  /**
+   * Complete CLI options.
+   *
+   * Display all valid short options for this particular command.  If the option
+   * has already been used, it will not be suggested.  If the arguments include
+   * --, then processing halts and no matches will suggested.  If a non-option
+   * argument is encountered, we also stop processing.
+   *
+   * @param {!Array<string>} args The current command line arguments.
+   * @param {string} opts The valid short options.
+   * @return {?Cli.Completion} The short options that match.
+   */
+  completeCommandOptions_(args, opts) {
+    // Walk the args the user has already provided and pull out options.
+    const matches = new Set(opts.split(''));
+
+    for (let i = 1; i < args.length; ++i) {
+      const arg = args[i];
+      // Stop parsing at -- to delimit options from arguments.
+      if (arg == '--') {
+        return null;
+      }
+
+      // If this isn't an option, assume everything remaining is also not.
+      if (arg[0] != '-') {
+        return null;
+      }
+
+      // Record these options so we don't suggest them as completions.
+      arg.substr(1).split('').forEach((c) => matches.delete(c));
+    }
+
+    return /** @type {!Cli.Completion} */ ({
+      arg: args[args.length - 1],
+      matches: Array.from(matches).sort().map((opt) => `-${opt}`),
+    });
+  }
+
+  /**
+   * Complete paths against the remote system.
+   *
+   * @param {!Array<string>} args The current command line arguments.
+   * @param {function(string, (!File|!FileAttrs))=} filter Callback to filter
+   *     possible matches.
+   * @return {!Promise<!Cli.Completion>} The remote paths that match.
+   */
+  async completeRemotePath_(
+      args, filter = undefined) {
+    const input = args[args.length - 1];
+    const lastSlash = input.lastIndexOf('/') + 1;
+    const parent = input.substr(0, lastSlash);
+    const lastpath = input.substr(lastSlash);
+    const expandedParent = this.makePath_(parent);
+
+    const matches = await
+      this.client.openDirectory(expandedParent)
+        .then((handle) => {
+          // Enumerate all the entries in this path.
+          return this.client.scanDirectory(handle, (entry) => {
+            if (this.userInterrupted_) {
+              return;
+            }
+
+            // Skip dot paths unless input starts with an explicit dot.
+            if (!lastpath && entry.filename[0] === '.') {
+              return false;
+            } else if (!entry.filename.startsWith(lastpath)) {
+              return false;
+            }
+
+            return filter ? filter(expandedParent, entry) : true;
+          })
+          .finally(() => this.client.closeFile(handle));
+        });
+
+    const fullPaths = matches.map((entry) => {
+      let ret = parent + entry.filename;
+      if (entry.isDirectory) {
+        ret += '/';
+      }
+      return ret;
+    });
+    return /** @type {!Cli.Completion} */ ({
+      arg: input,
+      matches: fullPaths,
+      colorize: matches.reduce((color, entry, i) => {
+        color[fullPaths[i]] = this.getColorForAttrs_(entry);
+        return color;
+      }, {}),
+      skip: parent.length,
+    });
+  }
+
+  /**
+   * Helper to expand a symlink for completion purposes.
+   *
+   * This will retain the original entry, but replace some of the attributes
+   * with attributes of the target of the symlink.  The isLink field will still
+   * be left alone, so the caller can detect the situation if need be.
+   *
+   * @param {string} parent The expanded parent path for this entry.
+   * @param {(!File|!FileAttrs)} entry Path to check.
+   * @return {!Promise<(!File|!FileAttrs)>} Path with symlinked attrs expanded.
+   */
+  async completeResolveTargetAttrs_(parent, entry) {
+    if (entry.isLink) {
+      // If it's a symlink, resolve the target for file/directory stats.
+      await this.client.fileStatus(`${parent}/${entry.filename}`)
+        .then((attrs) => {
+          entry.isDirectory = attrs.isDirectory;
+          entry.isRegularFile = attrs.isRegularFile;
+        })
+        .catch((e) => {
+          // If the symlink is broken, we'll get an error, so ignore it.  Don't
+          // swallow any other errors though (like test failures).
+          if (!(e instanceof StatusError)) {
+            throw e;
+          }
+        });
+    }
+
+    return entry;
+  }
+
+  /**
+   * Helper to only complete directories.
+   *
+   * Symlinks to directories will also be included.
+   *
+   * @param {!Array<string>} args The current command line arguments.
+   * @param {boolean=} onlyDirs Only return directories.
+   * @return {!Promise<!Cli.Completion>} The remote paths that match.
+   */
+  async completeResolvedRemotePath_(
+      args, onlyDirs = false) {
+    return this.completeRemotePath_(args, (parent, entry) => {
+      return this.completeResolveTargetAttrs_(parent, entry)
+        .then((entry) => {
+          if (onlyDirs) {
+            return entry.isDirectory ? entry : false;
+          } else {
+            return entry;
+          }
+        });
+    });
+  }
+
+  /**
+   * Callback for handling autocomplete matches.
+   *
+   * @return {!hterm.Keyboard.KeyActions}
+   */
+  onTabKey_() {
+    // If we're processing a command still, don't do anything.
+    if (this.holdInput_) {
+      return hterm.Keyboard.KeyActions.CANCEL;
+    }
+
+    // Since hterm does not support async callbacks, we handle it ourselves by
+    // holding any further input until we finish processing.
+    this.holdInput_ = true;
+    this.completeInputBuffer_(this.stdin_)
+      .then((result) => {
+        if (!result) {
+          result = {arg: this.stdin_, matches: []};
+        }
+        const {arg, matches, colorize, skip} = result;
+        return this.completeFinishMatches_(arg, matches, colorize, skip);
+      })
+      .finally(() => this.holdInput_ = false);
+
+    return hterm.Keyboard.KeyActions.CANCEL;
+  }
+
+  /**
+   * Find possible completions for a command line.
+   *
+   * This takes care of tokenizing and dispatching to the right subcompleter
+   * depending on what part of the command line the user is completing.
+   *
+   * @param {string} buffer The command line to complete.
+   * @return {!Promise<?Cli.Completion>} Completion results.
+   */
+  async completeInputBuffer_(buffer) {
+    // Autocomplete based on the position in the command.
+    const ary = buffer.split(/\s+/);
+    let input;
+    if (ary.length === 1) {
+      // Complete the first arg which is the command.
+      input = ary[0];
+      return this.completeCommand_(input);
+    }
+
+    // Support completing of command arguments.
+    const cmd = ary[0];
+    if (!this.commands_.hasOwnProperty(cmd)) {
+      // Unknown command.
+      return {arg: cmd, matches: []};
+    }
+
+    // If the command has an option completer, run it.
+    const handler = this.commands_[cmd];
+    if (handler.optstring) {
+      // Try to see if we want to match command line options.
+      const result = this.completeCommandOptions_(ary, handler.optstring);
+      if (result) {
+        return result;
+      }
+
+      // completeCommandOptions_ handled option parsing vs arguments, so if
+      // we're still here, we can try completing the argument even if it starts
+      // with -.
+    }
+
+    // If the command has an argument completer, run it.
+    const completer = handler.complete;
+    if (completer) {
+      return completer.call(this, ary);
+    }
+
+    return null;
+  }
+
+  /**
+   * Process the set of possible completions.
+   *
+   * This takes the set of completions found and updates the UI accordingly.  It
+   * might do the actual completion, or it might show all the possibilities for
+   * the user to refine.
+   *
+   * @param {string} arg The specific argument that is being completed.
+   * @param {!Array<string>} matches All the matching completions.
+   * @param {?Object<string, string>=} colorize How to color each completion.
+   * @param {number=} skip How many leading characters to skip when showing
+   *     completions.  This provides tigher output when the prefix is the same
+   *     among all completions.
+   */
+  async completeFinishMatches_(
+      arg, matches, colorize = {}, skip = 0) {
+    // Workaround closure compiler that ignores !undefined assertion.
+    const skip_ = lib.notUndefined(skip);
+
+    // Process the matches.
+    switch (matches.length) {
+      case 0: {
+        // No matches.
+        this.terminal.ringBell();
+        break;
+      }
+
+      case 1: {
+        // Exactly one match -- complete it.
+        let complete = matches[0].substr(arg.length);
+        // If we're completing a directory, don't finish the argument.  This
+        // allows quick completion of subdirs by pressing Tab multiple times.
+        // This is a bit of a heuristic, but we don't use / for anything else
+        // atm, so it's OK.
+        if (!complete.endsWith('/')) {
+          complete += ' ';
+        }
+        this.io.print(complete);
+        this.stdin_ += complete;
+        break;
+      }
+
+      default: {
+        // More than one match.
+        // See if there's a common prefix we can autocomplete first.
+        const partial = lib.f.longestCommonPrefix(matches);
+        if (partial > arg.length) {
+          const complete = matches[0].substr(arg.length, partial - arg.length);
+          this.io.print(complete);
+          this.stdin_ += complete;
+          break;
+        }
+
+        // Show all the completions.
+        this.terminal.ringBell();
+        this.io.println('');
+        // Figure out the max width of the matches so we can print them all in
+        // tidy columns.  They're currently sorted left-to-right rather than
+        // top-to-bottom as it's easier (read: lazier) to do it this way.
+        const maxWidth = matches.reduce(
+            (a, b) => Math.max(a, b.length - skip_), 0) + 3;
+        const perLine = Math.floor(this.terminal.screenSize.width / maxWidth);
+        let lineCount = 0;
+        matches.sort().forEach((complete) => {
+          const color = colorize[complete];
+          if (color) {
+            this.io.print(color);
+          }
+          this.io.print(complete.substr(skip_).padEnd(maxWidth));
+          if (color) {
+            this.io.print(this.colorMap_['reset']);
+          }
+          if (++lineCount >= perLine) {
+            this.io.println('');
+            lineCount = 0;
+          }
+        });
+        if (lineCount) {
+          this.io.println('');
+        }
+        this.showPrompt_();
+        this.io.print(this.stdin_);
+        break;
+      }
+    }
+  }
+
+  /**
+   * Callback for moving back in command history.
+   *
+   * @return {!hterm.Keyboard.KeyActions}
+   */
+  onUpArrowKey_() {
+    // If we're processing a command still, don't do anything.
+    if (this.holdInput_) {
+      return hterm.Keyboard.KeyActions.CANCEL;
+    }
+
+    if (this.historyPosition_ + 1 >= this.history_.length) {
+      // At the end of the history.
+      return hterm.Keyboard.KeyActions.CANCEL;
+    }
+
+    this.historyPosition_++;
+
+    if (this.historyPosition_ == 0) {
+      this.historyStash_ = this.stdin_;
+    }
+
+    this.stdin_ = this.history_[this.historyPosition_];
+    this.terminal.eraseToLeft();
+    this.terminal.setCursorColumn(0);
+    this.showPrompt_();
+    this.rawprint_(this.stdin_);
+
+    return hterm.Keyboard.KeyActions.CANCEL;
+  }
+
+  /**
+   * Callback for moving forward in command history.
+   *
+   * @return {!hterm.Keyboard.KeyActions}
+   */
+  onDownArrowKey_() {
+    // If we're processing a command still, don't do anything.
+    if (this.holdInput_) {
+      return hterm.Keyboard.KeyActions.CANCEL;
+    }
+
+    if (this.historyPosition_ - 1 < -1) {
+      // At the start of the history.
+      return hterm.Keyboard.KeyActions.CANCEL;
+    }
+
+    this.historyPosition_--;
+
+    if (this.historyPosition_ == -1) {
+      this.stdin_ = this.historyStash_;
+    } else {
+      this.stdin_ = this.history_[this.historyPosition_];
+    }
+
+    this.terminal.eraseToLeft();
+    this.terminal.setCursorColumn(0);
+    this.showPrompt_();
+    this.rawprint_(this.stdin_);
+
+    return hterm.Keyboard.KeyActions.CANCEL;
+  }
+
+  /**
+   * Toggle color usage in output.
+   *
+   * @param {boolean=} state Whether to toggle or set color usage.
+   */
+  toggleColors_(state = undefined) {
+    if (state === undefined) {
+      state = !this.colorMap_['prompt'];
+    }
+
+    if (!state) {
+      Object.keys(defaultColorMap).forEach((key) => {
+        this.colorMap_[key] = '';
+      });
+    } else {
+      this.colorMap_ = Object.assign({}, defaultColorMap);
+    }
+
+    // Always keep 'reset' working for the prompt.
+    this.colorMap_['reset'] = defaultColorMap['reset'];
+  }
+
+  /**
+   * Return color for a path based on its attributes.
+   *
+   * @param {!File|!FileAttrs} attrs The path attributes.
+   * @return {?string} The color.
+   */
+  getColorForAttrs_(attrs) {
+    // NB: Check link before others.
+    if (attrs.isLink) {
+      return this.colorMap_['sym'];
+    } else if (attrs.isDirectory) {
+      return this.colorMap_['dir'];
+    } else if (attrs.isCharacterDevice) {
+      return this.colorMap_['char'];
+    } else if (attrs.isBlockDevice) {
+      return this.colorMap_['block'];
+    } else if (attrs.isFifo) {
+      return this.colorMap_['fifo'];
+    } else if (attrs.isSocket) {
+      return this.colorMap_['socket'];
+    } else {
+      return null;
+    }
+  }
+
+  /**
+   * Helper to show the CLI prompt to the user.
+   *
+   * TODO: Allow customization.
+   */
+  showPrompt_() {
+    let prompt = this.prompt_;
+    const defaultPrompt = localize('NASFTP_PROMPT', ['%(cwd)']);
+    if (prompt === null) {
+      // Normally one should not mess with translation text.  But it's a bit
+      // hard to preserve colorization settings.  So hand insert it if possible.
+      prompt = defaultPrompt.replace('nasftp', '%(prompt)nasftp%(reset)');
+    } else if (this.prompt_ == '') {
+      prompt = defaultPrompt.replace(
+          'nasftp',
+          '%(bold)' +
+          sgrSequence({fg: '38:2:51:105:232'}) + 'n' +
+          sgrSequence({fg: '38:2:213:15:37'}) + 'a' +
+          sgrSequence({fg: '38:2:238:178:17'}) + 's' +
+          sgrSequence({fg: '38:2:51:105:232'}) + 'f' +
+          sgrSequence({fg: '38:2:0:153:37'}) + 't' +
+          sgrSequence({fg: '38:2:213:15:37'}) + 'p' +
+          '%(reset)');
+    }
+
+    const vars = Object.assign({}, this.colorMap_, {
+      'cwd': this.escapeString_(this.cwd),
+    });
+
+    this.io.print(lib.f.replaceVars(prompt, vars));
+  }
+
+  /**
+   * Helper to show error messages to the user.
+   *
+   * @param {string} msg The message to show.
+   */
+  showError_(msg) {
+    this.io.println(localize('NASFTP_ERROR_MESSAGE', [msg]));
+  }
+
+  /**
+   * Helper to decode SFTP status errors for the user.
+   *
+   * @param {!StatusError} response The status error packet.
+   * @param {string} cmd The current command we're processing.
+   */
+  showSftpStatusError_(response, cmd) {
+    let msgId;
+    const msgArgs = [cmd];
+    switch (response.code) {
+      case StatusCodes.EOF:
+        msgId = 'NASFTP_ERROR_END_OF_FILE';
+        break;
+      case StatusCodes.NO_SUCH_FILE:
+        msgId = 'NASFTP_ERROR_FILE_NOT_FOUND';
+        break;
+      case StatusCodes.PERMISSION_DENIED:
+        msgId = 'NASFTP_ERROR_PERMISSION_DENIED';
+        break;
+      default:
+        msgId = 'NASFTP_ERROR_SERVER_ERROR';
+        msgArgs.push(response.message);
+        break;
+    }
+    this.showError_(localize(msgId, msgArgs));
+  }
+
+  /**
+   * Helper to parse user numbers.
+   *
+   * @param {string} cmd The command whose args we are parsing.
+   * @param {string} argName The human readable name for the argument.
+   * @param {string} argValue The argument from the user to parse.
+   * @param {number=} defaultValue The default value.
+   * @param {number=} radix The radix to parse the argument.
+   * @return {?number} The parsed number, or false if the value is invalid.
+   */
+  parseInt_(
+      cmd, argName, argValue, defaultValue = 0, radix = undefined) {
+    if (argValue === undefined) {
+      return defaultValue;
+    }
+
+    let ret = parseInt(argValue, radix);
+    if (!isFinite(ret)) {
+      this.showError_(localize('NASFTP_ERROR_INVALID_NUMBER', [
+        cmd, argName, argValue,
+      ]));
+      return null;
+    }
+
+    // Handle optional size units.
+    const knownSuffix = 'KMGTPEZY';
+    let scale = 1;
+    let offset;
+    if (argValue.endsWith('iB')) {
+      scale = 1024;
+      offset = 3;
+    } else if (argValue.endsWith('B')) {
+      scale = 1000;
+      offset = 2;
+    } else if (knownSuffix.includes(argValue[argValue.length - 1])) {
+      scale = 1024;
+      offset = 1;
+    }
+    if (offset !== undefined) {
+      const sfx = argValue[argValue.length - offset];
+      if (!knownSuffix.includes(sfx)) {
+        this.showError_(localize('NASFTP_ERROR_INVALID_NUMBER', [
+          cmd, argName, argValue,
+        ]));
+        return null;
+      }
+      for (const s of knownSuffix) {
+        ret *= scale;
+        if (s === sfx) {
+          break;
+        }
+      }
+    }
+
+    return ret;
+  }
+
+  /**
+   * Parse command line options from the arguments.
+   *
+   * The args array is mutated in place to remove processed options.
+   * The -- marker can be used to stop any further processing.
+   *
+   * All known & seen short options will be set in the return value.
+   * e.g. optstring='s' and '-s' will return {'s': true}.
+   *
+   * @param {!Array<string>} args The command line arguments to parse.
+   * @param {string} optstring List of valid short options.
+   * @return {?Object} Object holding the parsed values.
+   */
+  parseOpts_(args, optstring) {
+    const opts = {};
+
+    while (args.length) {
+      const arg = args[0];
+
+      if (arg == '--') {
+        args.shift();
+        break;
+      } else if (arg.startsWith('-')) {
+        const flags = arg.substr(1);
+        for (let f = 0; f < flags.length; ++f) {
+          const opt = flags[f];
+          if (optstring.indexOf(opt) == -1) {
+            this.showError_(localize(
+                'NASFTP_ERROR_UNKNOWN_OPTION', [args.cmd, opt]));
+            return null;
+          } else {
+            opts[opt] = true;
+          }
+        }
+        args.shift();
+      } else {
+        break;
+      }
+    }
+
+    return opts;
+  }
+
+  /**
+   * Create an absolute path that respects the user's cwd setting.
+   *
+   * @param {string} path The path (relative or absolute) to convert.
+   * @return {string} The absolute path.
+   */
+  basename(path) {
+    const ary = path.replace(/\/+$/, '').split('/');
+    return ary[ary.length - 1];
+  }
+
+  /**
+   * Create an absolute path that respects the user's cwd setting.
+   *
+   * @param {string} path The path (relative or absolute) to convert.
+   * @return {string} The absolute path.
+   */
+  makePath_(path) {
+    return path.startsWith('/') ? path : this.cwd + path;
+  }
+
+  /**
+   * Process the queued commands and translate their text.
+   *
+   * @param {!Object} commands A map of registered commands and their callbacks.
+   * @return {!Object} The command map with translated strings.
+   */
+  translateCommands(commands) {
+    const rv = {};
+
+    let msgId;
+    let msg;
+    for (const command in commands) {
+      const obj = commands[command];
+      const upper = command.toUpperCase();
+
+      // Always register the classic program name (e.g. `ls`).
+      rv[command] = obj;
+
+      // If a different translation is available, register it too.
+      msgId = `NASFTP_CMD_${upper}`;
+      msg = localize(msgId);
+      if (msg != msgId) {
+        rv[msg] = obj;
+      }
+
+      // Add the help translation text if available.
+      msgId += '_HELP';
+      msg = localize(msgId);
+      if (msg != msgId) {
+        obj.help = msg;
+      } else {
+        const ref = commands[obj.help];
+        if (ref) {
+          obj.help = ref.help;
+        }
+      }
+    }
+
+    return rv;
+  }
+
+  /**
+   * Helper to register a command.
+   *
+   * @param {!Array<string>} commands The commands (and aliases) to register.
+   * @param {number} minArgs The minimum number of arguments this command needs.
+   * @param {?number} maxArgs The maximum number of arguments this command
+   *     accepts.
+   * @param {string} optstring Supported short options.
+   * @param {string} usage Example command arguments.
+   * @param {function(!Array<string>, !Object): !Promise<void>} callback The
+   *     function to run the command.
+   * @param {function(!Array<string>):
+   *         !Promise<?Cli.Completion>=} completer Helper for completing
+   *     arguments.
+   */
+  static addCommand_(
+      commands, minArgs, maxArgs, optstring, usage, callback,
+      completer = undefined) {
+    commands.forEach((command) => {
+
+      /**
+       * @this {Cli}
+       * @param {!Array<string>} args
+       * @return {!Promise<void>}
+       */
+      const wrapper = function(args) {
+        // Parse the options first.  Always run this to support -- even if the
+        // command doesn't support short options otherwise.
+        const opts = this.parseOpts_(args, optstring);
+        if (opts === null) {
+          return Promise.resolve();
+        }
+
+        // Now check the set of arguments.
+        if (args.length < minArgs) {
+          this.showError_(localize('NASFTP_ERROR_NOT_ENOUGH_ARGS', [args.cmd]));
+          return Promise.resolve();
+        }
+
+        if (maxArgs !== null && args.length > maxArgs) {
+          this.showError_(localize('NASFTP_ERROR_TOO_MANY_ARGS', [args.cmd]));
+          return Promise.resolve();
+        }
+
+        return callback.call(this, args, opts);
+      };
+
+      Cli.commands[command] = wrapper;
+      wrapper.command = command;
+      wrapper.complete = completer;
+      wrapper.optstring = optstring;
+      wrapper.usage = optstring ? `[-${optstring}] ${usage}` : usage;
+      // We'll fill this in later during the translation step.
+      wrapper.help = commands[0];
+    });
+  }
+}
 
 /**
  * @typedef {{
@@ -922,402 +1656,6 @@ Cli.prototype.onBackspaceKey_ = function() {
  * }}
  */
 Cli.Completion;
-
-/**
- * Complete a CLI command.
- *
- * Match partial command names like "he" into "help".
- *
- * @param {string} input The argument to complete.
- * @return {!Cli.Completion} The set of commands that matcht he input.
- */
-Cli.prototype.completeCommand_ = function(input) {
-  const matches = [];
-  for (const command in this.commands_) {
-    // Hack: don't expand internal commands unless explicitly requested.
-    if (input.length == 0 && command.startsWith('_')) {
-      continue;
-    }
-
-    // Add commands that match the user's input.
-    if (command.startsWith(input)) {
-      matches.push(command);
-    }
-  }
-  return /** @type {!Cli.Completion} */ ({arg: input, matches});
-};
-
-/**
- * Complete CLI options.
- *
- * Display all valid short options for this particular command.  If the option
- * has already been used, it will not be suggested.  If the arguments include
- * --, then processing halts and no matches will suggested.  If a non-option
- * argument is encountered, we also stop processing.
- *
- * @param {!Array<string>} args The current command line arguments.
- * @param {string} opts The valid short options.
- * @return {?Cli.Completion} The short options that match.
- */
-Cli.prototype.completeCommandOptions_ = function(args, opts) {
-  // Walk the args the user has already provided and pull out options.
-  const matches = new Set(opts.split(''));
-
-  for (let i = 1; i < args.length; ++i) {
-    const arg = args[i];
-    // Stop parsing at -- to delimit options from arguments.
-    if (arg == '--') {
-      return null;
-    }
-
-    // If this isn't an option, assume everything remaining is also not.
-    if (arg[0] != '-') {
-      return null;
-    }
-
-    // Record these options so we don't suggest them as completions.
-    arg.substr(1).split('').forEach((c) => matches.delete(c));
-  }
-
-  return /** @type {!Cli.Completion} */ ({
-    arg: args[args.length - 1],
-    matches: Array.from(matches).sort().map((opt) => `-${opt}`),
-  });
-};
-
-/**
- * Complete paths against the remote system.
- *
- * @param {!Array<string>} args The current command line arguments.
- * @param {function(string, (!File|!FileAttrs))=} filter Callback to filter
- *     possible matches.
- * @return {!Promise<!Cli.Completion>} The remote paths that match.
- */
-Cli.prototype.completeRemotePath_ = async function(
-    args, filter = undefined) {
-  const input = args[args.length - 1];
-  const lastSlash = input.lastIndexOf('/') + 1;
-  const parent = input.substr(0, lastSlash);
-  const lastpath = input.substr(lastSlash);
-  const expandedParent = this.makePath_(parent);
-
-  const matches = await
-    this.client.openDirectory(expandedParent)
-      .then((handle) => {
-        // Enumerate all the entries in this path.
-        return this.client.scanDirectory(handle, (entry) => {
-          if (this.userInterrupted_) {
-            return;
-          }
-
-          // Skip dot paths unless input starts with an explicit dot.
-          if (!lastpath && entry.filename[0] === '.') {
-            return false;
-          } else if (!entry.filename.startsWith(lastpath)) {
-            return false;
-          }
-
-          return filter ? filter(expandedParent, entry) : true;
-        })
-        .finally(() => this.client.closeFile(handle));
-      });
-
-  const fullPaths = matches.map((entry) => {
-    let ret = parent + entry.filename;
-    if (entry.isDirectory) {
-      ret += '/';
-    }
-    return ret;
-  });
-  return /** @type {!Cli.Completion} */ ({
-    arg: input,
-    matches: fullPaths,
-    colorize: matches.reduce((color, entry, i) => {
-      color[fullPaths[i]] = this.getColorForAttrs_(entry);
-      return color;
-    }, {}),
-    skip: parent.length,
-  });
-};
-
-/**
- * Helper to expand a symlink for completion purposes.
- *
- * This will retain the original entry, but replace some of the attributes with
- * attributes of the target of the symlink.  The isLink field will still be left
- * alone, so the caller can detect the situation if need be.
- *
- * @param {string} parent The expanded parent path for this entry.
- * @param {(!File|!FileAttrs)} entry Path to check.
- * @return {!Promise<(!File|!FileAttrs)>} Path with symlinked attrs expanded.
- */
-Cli.prototype.completeResolveTargetAttrs_ = async function(parent, entry) {
-  if (entry.isLink) {
-    // If it's a symlink, resolve the target for file/directory stats.
-    await this.client.fileStatus(`${parent}/${entry.filename}`)
-      .then((attrs) => {
-        entry.isDirectory = attrs.isDirectory;
-        entry.isRegularFile = attrs.isRegularFile;
-      })
-      .catch((e) => {
-        // If the symlink is broken, we'll get an error, so ignore it.  Don't
-        // swallow any other errors though (like test failures).
-        if (!(e instanceof StatusError)) {
-          throw e;
-        }
-      });
-  }
-
-  return entry;
-};
-
-/**
- * Helper to only complete directories.
- *
- * Symlinks to directories will also be included.
- *
- * @param {!Array<string>} args The current command line arguments.
- * @param {boolean=} onlyDirs Only return directories.
- * @return {!Promise<!Cli.Completion>} The remote paths that match.
- */
-Cli.prototype.completeResolvedRemotePath_ = async function(
-    args, onlyDirs = false) {
-  return this.completeRemotePath_(args, (parent, entry) => {
-    return this.completeResolveTargetAttrs_(parent, entry)
-      .then((entry) => {
-        if (onlyDirs) {
-          return entry.isDirectory ? entry : false;
-        } else {
-          return entry;
-        }
-      });
-  });
-};
-
-/**
- * Callback for handling autocomplete matches.
- *
- * @return {!hterm.Keyboard.KeyActions}
- */
-Cli.prototype.onTabKey_ = function() {
-  // If we're processing a command still, don't do anything.
-  if (this.holdInput_) {
-    return hterm.Keyboard.KeyActions.CANCEL;
-  }
-
-  // Since hterm does not support async callbacks, we handle it ourselves by
-  // holding any further input until we finish processing.
-  this.holdInput_ = true;
-  this.completeInputBuffer_(this.stdin_)
-    .then((result) => {
-      if (!result) {
-        result = {arg: this.stdin_, matches: []};
-      }
-      const {arg, matches, colorize, skip} = result;
-      return this.completeFinishMatches_(arg, matches, colorize, skip);
-    })
-    .finally(() => this.holdInput_ = false);
-
-  return hterm.Keyboard.KeyActions.CANCEL;
-};
-
-/**
- * Find possible completions for a command line.
- *
- * This takes care of tokenizing and dispatching to the right subcompleter
- * depending on what part of the command line the user is completing.
- *
- * @param {string} buffer The command line to complete.
- * @return {!Promise<?Cli.Completion>} Completion results.
- */
-Cli.prototype.completeInputBuffer_ = async function(buffer) {
-  // Autocomplete based on the position in the command.
-  const ary = buffer.split(/\s+/);
-  let input;
-  if (ary.length === 1) {
-    // Complete the first arg which is the command.
-    input = ary[0];
-    return this.completeCommand_(input);
-  }
-
-  // Support completing of command arguments.
-  const cmd = ary[0];
-  if (!this.commands_.hasOwnProperty(cmd)) {
-    // Unknown command.
-    return {arg: cmd, matches: []};
-  }
-
-  // If the command has an option completer, run it.
-  const handler = this.commands_[cmd];
-  if (handler.optstring) {
-    // Try to see if we want to match command line options.
-    const result = this.completeCommandOptions_(ary, handler.optstring);
-    if (result) {
-      return result;
-    }
-
-    // completeCommandOptions_ handled option parsing vs arguments, so if we're
-    // still here, we can try completing the argument even if it starts with -.
-  }
-
-  // If the command has an argument completer, run it.
-  const completer = handler.complete;
-  if (completer) {
-    return completer.call(this, ary);
-  }
-
-  return null;
-};
-
-/**
- * Process the set of possible completions.
- *
- * This takes the set of completions found and updates the UI accordingly.  It
- * might do the actual completion, or it might show all the possibilities for
- * the user to refine.
- *
- * @param {string} arg The specific argument that is being completed.
- * @param {!Array<string>} matches All the matching completions.
- * @param {?Object<string, string>=} colorize How to color each completion.
- * @param {number=} skip How many leading characters to skip when showing
- *     completions.  This provides tigher output when the prefix is the same
- *     among all completions.
- */
-Cli.prototype.completeFinishMatches_ = async function(
-    arg, matches, colorize = {}, skip = 0) {
-  // Workaround closure compiler that ignores !undefined assertion.
-  const skip_ = lib.notUndefined(skip);
-
-  // Process the matches.
-  switch (matches.length) {
-    case 0: {
-      // No matches.
-      this.terminal.ringBell();
-      break;
-    }
-
-    case 1: {
-      // Exactly one match -- complete it.
-      let complete = matches[0].substr(arg.length);
-      // If we're completing a directory, don't finish the argument.  This
-      // allows quick completion of subdirs by pressing Tab multiple times.
-      // This is a bit of a heuristic, but we don't use / for anything else
-      // atm, so it's OK.
-      if (!complete.endsWith('/')) {
-        complete += ' ';
-      }
-      this.io.print(complete);
-      this.stdin_ += complete;
-      break;
-    }
-
-    default: {
-      // More than one match.
-      // See if there's a common prefix we can autocomplete first.
-      const partial = lib.f.longestCommonPrefix(matches);
-      if (partial > arg.length) {
-        const complete = matches[0].substr(arg.length, partial - arg.length);
-        this.io.print(complete);
-        this.stdin_ += complete;
-        break;
-      }
-
-      // Show all the completions.
-      this.terminal.ringBell();
-      this.io.println('');
-      // Figure out the max width of the matches so we can print them all in
-      // tidy columns.  They're currently sorted left-to-right rather than
-      // top-to-bottom as it's easier (read: lazier) to do it this way.
-      const maxWidth = matches.reduce(
-          (a, b) => Math.max(a, b.length - skip_), 0) + 3;
-      const perLine = Math.floor(this.terminal.screenSize.width / maxWidth);
-      let lineCount = 0;
-      matches.sort().forEach((complete) => {
-        const color = colorize[complete];
-        if (color) {
-          this.io.print(color);
-        }
-        this.io.print(complete.substr(skip_).padEnd(maxWidth));
-        if (color) {
-          this.io.print(this.colorMap_['reset']);
-        }
-        if (++lineCount >= perLine) {
-          this.io.println('');
-          lineCount = 0;
-        }
-      });
-      if (lineCount) {
-        this.io.println('');
-      }
-      this.showPrompt_();
-      this.io.print(this.stdin_);
-      break;
-    }
-  }
-};
-
-/**
- * Callback for moving back in command history.
- *
- * @return {!hterm.Keyboard.KeyActions}
- */
-Cli.prototype.onUpArrowKey_ = function() {
-  // If we're processing a command still, don't do anything.
-  if (this.holdInput_) {
-    return hterm.Keyboard.KeyActions.CANCEL;
-  }
-
-  if (this.historyPosition_ + 1 >= this.history_.length) {
-    // At the end of the history.
-    return hterm.Keyboard.KeyActions.CANCEL;
-  }
-
-  this.historyPosition_++;
-
-  if (this.historyPosition_ == 0) {
-    this.historyStash_ = this.stdin_;
-  }
-
-  this.stdin_ = this.history_[this.historyPosition_];
-  this.terminal.eraseToLeft();
-  this.terminal.setCursorColumn(0);
-  this.showPrompt_();
-  this.rawprint_(this.stdin_);
-
-  return hterm.Keyboard.KeyActions.CANCEL;
-};
-
-/**
- * Callback for moving forward in command history.
- *
- * @return {!hterm.Keyboard.KeyActions}
- */
-Cli.prototype.onDownArrowKey_ = function() {
-  // If we're processing a command still, don't do anything.
-  if (this.holdInput_) {
-    return hterm.Keyboard.KeyActions.CANCEL;
-  }
-
-  if (this.historyPosition_ - 1 < -1) {
-    // At the start of the history.
-    return hterm.Keyboard.KeyActions.CANCEL;
-  }
-
-  this.historyPosition_--;
-
-  if (this.historyPosition_ == -1) {
-    this.stdin_ = this.historyStash_;
-  } else {
-    this.stdin_ = this.history_[this.historyPosition_];
-  }
-
-  this.terminal.eraseToLeft();
-  this.terminal.setCursorColumn(0);
-  this.showPrompt_();
-  this.rawprint_(this.stdin_);
-
-  return hterm.Keyboard.KeyActions.CANCEL;
-};
 
 /**
  * Color settings for the interface.
@@ -1338,28 +1676,6 @@ export const defaultColorMap = {
 };
 
 /**
- * Toggle color usage in output.
- *
- * @param {boolean=} state Whether to toggle or set color usage.
- */
-Cli.prototype.toggleColors_ = function(state = undefined) {
-  if (state === undefined) {
-    state = !this.colorMap_['prompt'];
-  }
-
-  if (!state) {
-    Object.keys(defaultColorMap).forEach((key) => {
-      this.colorMap_[key] = '';
-    });
-  } else {
-    this.colorMap_ = Object.assign({}, defaultColorMap);
-  }
-
-  // Always keep 'reset' working for the prompt.
-  this.colorMap_['reset'] = defaultColorMap['reset'];
-};
-
-/**
  * Cache the SGR sequences.
  */
 Object.entries(defaultColorMap).forEach(([key, setting]) => {
@@ -1367,321 +1683,9 @@ Object.entries(defaultColorMap).forEach(([key, setting]) => {
 });
 
 /**
- * Return color for a path based on its attributes.
- *
- * @param {!File|!FileAttrs} attrs The path attributes.
- * @return {?string} The color.
- */
-Cli.prototype.getColorForAttrs_ = function(attrs) {
-  // NB: Check link before others.
-  if (attrs.isLink) {
-    return this.colorMap_['sym'];
-  } else if (attrs.isDirectory) {
-    return this.colorMap_['dir'];
-  } else if (attrs.isCharacterDevice) {
-    return this.colorMap_['char'];
-  } else if (attrs.isBlockDevice) {
-    return this.colorMap_['block'];
-  } else if (attrs.isFifo) {
-    return this.colorMap_['fifo'];
-  } else if (attrs.isSocket) {
-    return this.colorMap_['socket'];
-  } else {
-    return null;
-  }
-};
-
-/**
- * Helper to show the CLI prompt to the user.
- *
- * TODO: Allow customization.
- */
-Cli.prototype.showPrompt_ = function() {
-  let prompt = this.prompt_;
-  const defaultPrompt = localize('NASFTP_PROMPT', ['%(cwd)']);
-  if (prompt === null) {
-    // Normally one should not mess with translation text.  But it's a bit hard
-    // to preserve colorization settings.  So hand insert it if possible.
-    prompt = defaultPrompt.replace('nasftp', '%(prompt)nasftp%(reset)');
-  } else if (this.prompt_ == '') {
-    prompt = defaultPrompt.replace(
-        'nasftp',
-        '%(bold)' +
-        sgrSequence({fg: '38:2:51:105:232'}) + 'n' +
-        sgrSequence({fg: '38:2:213:15:37'}) + 'a' +
-        sgrSequence({fg: '38:2:238:178:17'}) + 's' +
-        sgrSequence({fg: '38:2:51:105:232'}) + 'f' +
-        sgrSequence({fg: '38:2:0:153:37'}) + 't' +
-        sgrSequence({fg: '38:2:213:15:37'}) + 'p' +
-        '%(reset)');
-  }
-
-  const vars = Object.assign({}, this.colorMap_, {
-    'cwd': this.escapeString_(this.cwd),
-  });
-
-  this.io.print(lib.f.replaceVars(prompt, vars));
-};
-
-/**
- * Helper to show error messages to the user.
- *
- * @param {string} msg The message to show.
- */
-Cli.prototype.showError_ = function(msg) {
-  this.io.println(localize('NASFTP_ERROR_MESSAGE', [msg]));
-};
-
-/**
- * Helper to decode SFTP status errors for the user.
- *
- * @param {!StatusError} response The status error packet.
- * @param {string} cmd The current command we're processing.
- */
-Cli.prototype.showSftpStatusError_ = function(response, cmd) {
-  let msgId;
-  const msgArgs = [cmd];
-  switch (response.code) {
-    case StatusCodes.EOF:
-      msgId = 'NASFTP_ERROR_END_OF_FILE';
-      break;
-    case StatusCodes.NO_SUCH_FILE:
-      msgId = 'NASFTP_ERROR_FILE_NOT_FOUND';
-      break;
-    case StatusCodes.PERMISSION_DENIED:
-      msgId = 'NASFTP_ERROR_PERMISSION_DENIED';
-      break;
-    default:
-      msgId = 'NASFTP_ERROR_SERVER_ERROR';
-      msgArgs.push(response.message);
-      break;
-  }
-  this.showError_(localize(msgId, msgArgs));
-};
-
-/**
- * Helper to parse user numbers.
- *
- * @param {string} cmd The command whose args we are parsing.
- * @param {string} argName The human readable name for the argument.
- * @param {string} argValue The argument from the user to parse.
- * @param {number=} defaultValue The default value.
- * @param {number=} radix The radix to parse the argument.
- * @return {?number} The parsed number, or false if the value is invalid.
- */
-Cli.prototype.parseInt_ = function(
-    cmd, argName, argValue, defaultValue = 0, radix = undefined) {
-  if (argValue === undefined) {
-    return defaultValue;
-  }
-
-  let ret = parseInt(argValue, radix);
-  if (!isFinite(ret)) {
-    this.showError_(localize('NASFTP_ERROR_INVALID_NUMBER', [
-      cmd, argName, argValue,
-    ]));
-    return null;
-  }
-
-  // Handle optional size units.
-  const knownSuffix = 'KMGTPEZY';
-  let scale = 1;
-  let offset;
-  if (argValue.endsWith('iB')) {
-    scale = 1024;
-    offset = 3;
-  } else if (argValue.endsWith('B')) {
-    scale = 1000;
-    offset = 2;
-  } else if (knownSuffix.includes(argValue[argValue.length - 1])) {
-    scale = 1024;
-    offset = 1;
-  }
-  if (offset !== undefined) {
-    const sfx = argValue[argValue.length - offset];
-    if (!knownSuffix.includes(sfx)) {
-      this.showError_(localize('NASFTP_ERROR_INVALID_NUMBER', [
-        cmd, argName, argValue,
-      ]));
-      return null;
-    }
-    for (const s of knownSuffix) {
-      ret *= scale;
-      if (s === sfx) {
-        break;
-      }
-    }
-  }
-
-  return ret;
-};
-
-/**
- * Parse command line options from the arguments.
- *
- * The args array is mutated in place to remove processed options.
- * The -- marker can be used to stop any further processing.
- *
- * All known & seen short options will be set in the return value.
- * e.g. optstring='s' and '-s' will return {'s': true}.
- *
- * @param {!Array<string>} args The command line arguments to parse.
- * @param {string} optstring List of valid short options.
- * @return {?Object} Object holding the parsed values.
- */
-Cli.prototype.parseOpts_ = function(args, optstring) {
-  const opts = {};
-
-  while (args.length) {
-    const arg = args[0];
-
-    if (arg == '--') {
-      args.shift();
-      break;
-    } else if (arg.startsWith('-')) {
-      const flags = arg.substr(1);
-      for (let f = 0; f < flags.length; ++f) {
-        const opt = flags[f];
-        if (optstring.indexOf(opt) == -1) {
-          this.showError_(localize(
-              'NASFTP_ERROR_UNKNOWN_OPTION', [args.cmd, opt]));
-          return null;
-        } else {
-          opts[opt] = true;
-        }
-      }
-      args.shift();
-    } else {
-      break;
-    }
-  }
-
-  return opts;
-};
-
-/**
- * Create an absolute path that respects the user's cwd setting.
- *
- * @param {string} path The path (relative or absolute) to convert.
- * @return {string} The absolute path.
- */
-Cli.prototype.basename = function(path) {
-  const ary = path.replace(/\/+$/, '').split('/');
-  return ary[ary.length - 1];
-};
-
-/**
- * Create an absolute path that respects the user's cwd setting.
- *
- * @param {string} path The path (relative or absolute) to convert.
- * @return {string} The absolute path.
- */
-Cli.prototype.makePath_ = function(path) {
-  return path.startsWith('/') ? path : this.cwd + path;
-};
-
-/**
- * Process the queued commands and translate their text.
- *
- * @param {!Object} commands A map of registered commands and their callbacks.
- * @return {!Object} The command map with translated strings.
- */
-Cli.prototype.translateCommands = function(commands) {
-  const rv = {};
-
-  let msgId;
-  let msg;
-  for (const command in commands) {
-    const obj = commands[command];
-    const upper = command.toUpperCase();
-
-    // Always register the classic program name (e.g. `ls`).
-    rv[command] = obj;
-
-    // If a different translation is available, register it too.
-    msgId = `NASFTP_CMD_${upper}`;
-    msg = localize(msgId);
-    if (msg != msgId) {
-      rv[msg] = obj;
-    }
-
-    // Add the help translation text if available.
-    msgId += '_HELP';
-    msg = localize(msgId);
-    if (msg != msgId) {
-      obj.help = msg;
-    } else {
-      const ref = commands[obj.help];
-      if (ref) {
-        obj.help = ref.help;
-      }
-    }
-  }
-
-  return rv;
-};
-
-/**
  * All the commands available to the user.
  */
 Cli.commands = {};
-
-/**
- * Helper to register a command.
- *
- * @param {!Array<string>} commands The commands (and aliases) to register.
- * @param {number} minArgs The minimum number of arguments this command needs.
- * @param {?number} maxArgs The maximum number of arguments this command
- *     accepts.
- * @param {string} optstring Supported short options.
- * @param {string} usage Example command arguments.
- * @param {function(!Array<string>, !Object): !Promise<void>} callback The
- *     function to run the command.
- * @param {function(!Array<string>):
- *         !Promise<?Cli.Completion>=} completer Helper for completing
- *     arguments.
- */
-Cli.addCommand_ = function(
-    commands, minArgs, maxArgs, optstring, usage, callback,
-    completer = undefined) {
-  commands.forEach((command) => {
-
-    /**
-     * @this {Cli}
-     * @param {!Array<string>} args
-     * @return {!Promise<void>}
-     */
-    const wrapper = function(args) {
-      // Parse the options first.  Always run this to support -- even if the
-      // command doesn't support short options otherwise.
-      const opts = this.parseOpts_(args, optstring);
-      if (opts === null) {
-        return Promise.resolve();
-      }
-
-      // Now check the set of arguments.
-      if (args.length < minArgs) {
-        this.showError_(localize('NASFTP_ERROR_NOT_ENOUGH_ARGS', [args.cmd]));
-        return Promise.resolve();
-      }
-
-      if (maxArgs !== null && args.length > maxArgs) {
-        this.showError_(localize('NASFTP_ERROR_TOO_MANY_ARGS', [args.cmd]));
-        return Promise.resolve();
-      }
-
-      return callback.call(this, args, opts);
-    };
-
-    Cli.commands[command] = wrapper;
-    wrapper.command = command;
-    wrapper.complete = completer;
-    wrapper.optstring = optstring;
-    wrapper.usage = optstring ? `[-${optstring}] ${usage}` : usage;
-    // We'll fill this in later during the translation step.
-    wrapper.help = commands[0];
-  });
-};
 
 /**
  * User command to dump a file.
@@ -2099,11 +2103,10 @@ Cli.commandDiskFree_ = function(args, opts) {
           percent = used / total;
         } else if (opts.human) {
           // Display human byte sizes.
-          const fmt = Cli.format_;
-          total = fmt(st.frsize * st.blocks);
-          used = fmt(st.frsize * (st.blocks - st.bfree));
-          uavail = fmt(st.frsize * st.bavail);
-          ravail = fmt(st.frsize * st.bfree);
+          total = Cli.format_(st.frsize * st.blocks);
+          used = Cli.format_(st.frsize * (st.blocks - st.bfree));
+          uavail = Cli.format_(st.frsize * st.bavail);
+          ravail = Cli.format_(st.frsize * st.bfree);
           percent = (st.blocks - st.bfree) / st.blocks;
         } else {
           // Display kilobyte sizes.
