@@ -18,34 +18,33 @@ import {StatusError} from './nassh_sftp_status.js';
 
 /**
  * A mock object for nasftp.Cli usage.
- *
- * @param {!hterm.Terminal} terminal The terminal to display to.
- * @constructor
- * @extends {CommandInstance}
  */
-const MockSftpCommandInstance = function(terminal) {
-  this.terminal = terminal;
-  this.io = terminal.io;
-  this.sftpClient = new MockSftpClient();
-  this.syncStorage = new lib.Storage.Memory();
-  this.exited_ = false;
+class MockSftpCommandInstance {
+  /**
+   * @param {!hterm.Terminal} terminal The terminal to display to.
+   */
+  constructor(terminal) {
+    this.terminal = terminal;
+    this.io = terminal.io;
+    this.sftpClient = new MockSftpClient();
+    this.syncStorage = new lib.Storage.Memory();
+    this.exited_ = false;
 
-  // Stub out bell ringing to avoid spamming audio and upsetting Chrome when
-  // we try to play a lot of audio files all at once in the background.
-  this.rang_ = 0;
-  this.terminal.ringBell = () => {
-    this.rang_++;
-  };
-};
+    // Stub out bell ringing to avoid spamming audio and upsetting Chrome when
+    // we try to play a lot of audio files all at once in the background.
+    this.rang_ = 0;
+    this.terminal.ringBell = () => {
+      this.rang_++;
+    };
+  }
 
-/**
- * Mock for the exit method.
- *
- * @override
- */
-MockSftpCommandInstance.prototype.exit = function() {
-  this.exited_ = true;
-};
+  /**
+   * Mock for the exit method.
+   */
+  exit() {
+    this.exited_ = true;
+  }
+}
 
 /**
  * A mock object for showDirectoryPicker API.
@@ -115,7 +114,9 @@ beforeEach(async function() {
   delete globalThis.showDirectoryPicker;
   this.terminal.reset();
   this.instance = new MockSftpCommandInstance(this.terminal);
-  this.cli = new Cli(this.instance, {localStorage: new lib.Storage.Memory()});
+  this.cli = new Cli(
+      /** @type {!CommandInstance} */ (/** @type {*} */ (this.instance)),
+      {localStorage: new lib.Storage.Memory()});
   this.client = this.cli.client;
   await this.cli.run();
 });
