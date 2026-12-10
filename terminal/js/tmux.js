@@ -919,7 +919,6 @@ export class Controller {
   }
 }
 
-
 /* eslint-disable-next-line jsdoc/require-returns-check */
 /**
  * A generator to iterate over all pane ids in a layout.

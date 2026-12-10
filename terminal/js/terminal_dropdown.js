@@ -451,7 +451,6 @@ export class TerminalDropdownElement extends LitElement {
 
 customElements.define('terminal-dropdown', TerminalDropdownElement);
 
-
 // TODO: The logic here is pretty much a duplicate of `TerminalSettingsElement`,
 // but we cannot inherit it because JS does not support multi-inheritance. Maybe
 // we should extract the logic to a mixin and replace `TerminalSettingsElement`

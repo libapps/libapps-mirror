@@ -69,7 +69,6 @@ it('a11y-live-region-single-delay', function(done) {
   observer.observe(this.liveElement, {childList: true});
 });
 
-
 /**
  * Test that after text has been added to the live region, there is again a
  * delay before adding more text.

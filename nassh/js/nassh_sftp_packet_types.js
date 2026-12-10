@@ -59,7 +59,6 @@ export const StatusCodes = {
 /**
  * SFTP Status Packet containing the request id, status codes, status message
  * and language.
- *
  */
 export class StatusPacket extends Packet {
   /**

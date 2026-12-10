@@ -4218,7 +4218,6 @@ hterm.Terminal.prototype.onScrollportFocus_ = function() {
  */
 hterm.Terminal.prototype.onOpenOptionsPage = function() {};
 
-
 /**
  * Called when user selects to open the options page.
  */

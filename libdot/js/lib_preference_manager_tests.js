@@ -154,7 +154,6 @@ it('import-json', async () => {
   assert.deepStrictEqual(prefs, newPrefs);
 });
 
-
 /**
  * Verify changing prefix works.
  */

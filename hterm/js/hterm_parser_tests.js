@@ -129,7 +129,6 @@ it('keycodes', () => {
   checkResult('0x123456789abcdef', 0x123456789abcdef,
               false, false, false, false);
 
-
   checkResult('0xf', 15, false, false, false, false);
   checkResult('Ctrl-0xf', 15, false, true, false, false);
   checkResult('Ctrl-0x0f', 15, false, true, false, false);

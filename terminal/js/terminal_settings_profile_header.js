@@ -85,7 +85,6 @@ export class TerminalSettingsProfileHeader extends LitElement {
     `;
   }
 
-
   /** @private */
   openNewDialog_() {
     this.newProfileInputRef_.value.value = '';

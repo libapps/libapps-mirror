@@ -10,7 +10,6 @@
 import {css, html, ifDefined} from './lit.js';
 import {TerminalSettingsElement} from './terminal_settings_element.js';
 
-
 const DEFAULT_CONVERTER = {
   toChecked: (value) => !!value,
   fromChecked: (checked) => checked,

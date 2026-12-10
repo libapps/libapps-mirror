@@ -284,7 +284,6 @@ export class RelaySshfeWsStream extends Stream {
           });
   }
 
-
   /**
    * Start a new connection to the proxy server.
    *

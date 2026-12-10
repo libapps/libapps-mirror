@@ -375,7 +375,6 @@ hterm.Size = class {
  * of the screen but set the overflow bit.  In this state cursor movement
  * happens normally, but any attempt to print new characters causes a cr/lf
  * first.
- *
  */
 hterm.RowCol = class {
   /**

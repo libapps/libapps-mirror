@@ -526,7 +526,6 @@ it('page-up-down-options-visible', function() {
 /**
  * Test that the page up/down buttons aren't moved onscreen when accessibility
  * isn't enabled.
- *
  */
 it('page-up-down-options-hidden', function() {
   const doc = this.scrollPort.getDocument();

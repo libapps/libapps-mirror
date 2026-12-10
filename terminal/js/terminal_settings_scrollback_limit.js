@@ -7,7 +7,6 @@ import {hterm} from '../../hterm/index.js';
 import {css, html, live} from './lit.js';
 import {TerminalSettingsElement} from './terminal_settings_element.js';
 
-
 export class TerminalSettingsScrollbackLimit extends TerminalSettingsElement {
   /**
    * @return {!Object<string, !PropertyDeclaration>}

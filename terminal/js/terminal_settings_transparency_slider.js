@@ -114,6 +114,5 @@ export class TransparencySliderElement extends LitElement {
     this.transparency = this.slider_.value;
     redispatchEvent(this, event);
   }
-
 }
 customElements.define(TransparencySliderElement.is, TransparencySliderElement);

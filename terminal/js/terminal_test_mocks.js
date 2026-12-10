@@ -545,7 +545,6 @@ export class MockObject {
     }
     return this.perMethodData_.get(methodName);
   }
-
 }
 
 /**

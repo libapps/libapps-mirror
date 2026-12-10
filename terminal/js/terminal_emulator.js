@@ -22,7 +22,6 @@ import {Terminal, CanvasAddon, ImageAddon, SearchAddon, Unicode11Addon,
   WebLinksAddon, WebglAddon} from './xterm.js';
 import {XtermInternal} from './terminal_xterm_internal.js';
 
-
 /** @enum {number} */
 export const Modifier = {
   Shift: 1 << 0,
@@ -62,7 +61,6 @@ const OS_DEFAULT_BINDINGS = [
   encodeKeyCombo(Modifier.Alt, keyCodes.EQUAL),
   encodeKeyCombo(Modifier.Alt, keyCodes.MINUS),
 ];
-
 
 const ANSI_COLOR_NAMES = [
     'black',

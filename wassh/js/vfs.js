@@ -669,8 +669,6 @@ export class DevNullHandle extends PathHandle {
 class PathMap extends Map {
 }
 
-/**
- */
 class FdMap extends Map {
   constructor() {
     super();

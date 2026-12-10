@@ -811,7 +811,6 @@ hterm.VT.prototype.parseDCS_ = function(parseState) {
   parseState.advance(1);
 };
 
-
 /**
  * Parse tmux control mode data, which is terminated with ST.
  *

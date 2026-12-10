@@ -100,7 +100,6 @@ class TmuxDcsPHandler {
   }
 }
 
-
 const A11Y_LIVE_REGION_CSS = `
 position: absolute;
 width: 0; height: 0;

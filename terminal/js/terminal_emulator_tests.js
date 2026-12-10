@@ -194,7 +194,6 @@ describe('XtermTerminal', function() {
     });
   });
 
-
   it('selectCloestOffScreenChar_', function() {
     this.setBuffer = (viewportY, length) => {
       this.mocks.term.proxy.buffer = {

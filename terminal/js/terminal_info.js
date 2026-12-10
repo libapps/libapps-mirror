@@ -203,7 +203,6 @@ export class TerminalInfoTracker {
     channel.onmessage = null;
     return terminalInfo;
   }
-
 }
 
 let terminalInfoTrackerPromise = null;

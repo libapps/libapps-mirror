@@ -558,7 +558,6 @@ hterm.ScrollPort.prototype.decorate = function(div, callback) {
   }
 };
 
-
 /**
  * Initialises the content of this.iframe_. This needs to be done asynchronously
  * in FF after the Iframe's load event has fired.
@@ -655,7 +654,6 @@ hterm.ScrollPort.prototype.paintIframeContents_ = function() {
       width: 100%;
       outline: none !important;
   `;
-
 
   /**
    * @param {function(...)} f
@@ -1227,7 +1225,6 @@ hterm.ScrollPort.prototype.syncRowNodesDimensions_ = function() {
   this.visibleRowBottomMargin = screenSize.height - this.visibleRowsHeight;
 
   this.topFold_.style.marginBottom = this.visibleRowTopMargin + 'px';
-
 
   let topFoldOffset = 0;
   let node = this.topFold_.previousSibling;

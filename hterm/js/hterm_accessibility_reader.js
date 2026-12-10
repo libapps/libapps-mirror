@@ -404,7 +404,6 @@ hterm.AccessibilityReader.prototype.announceAction_ =
 
 /**
  * Add text from queue_ to the live region.
- *
  */
 hterm.AccessibilityReader.prototype.addToLiveRegion_ = function() {
   this.nextReadTimer_ = null;

@@ -202,7 +202,6 @@ export class SftpFsp {
     this.mounts_.set(fileSystemId, mount);
   }
 
-
   /**
    * Get SFTP mount info.
    *

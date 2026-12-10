@@ -540,7 +540,6 @@ it('notifies-findbar-when-row-changes', function(done) {
   callbacks.push(done);
 });
 
-
 /**
  * Test onNext with undecided selected result.
  */

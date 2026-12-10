@@ -219,7 +219,6 @@ export class TmuxControllerDriver {
    *     the new window (unless the window is requested by
    *     `ClientWindow.open()`). The callback should construct a `ClientWindow`
    *     with the channel name.
-   *
    */
   constructor({term, onOpenWindow}) {
     this.term_ = term;
@@ -414,7 +413,6 @@ export class TmuxControllerDriver {
     this.controller_.newWindow();
   }
 }
-
 
 /**
  * Return a proxy object `o` such that `o.foo(1, 2, 3)` will call `func(['foo',
@@ -732,7 +730,6 @@ export class ClientWindow {
 
     this.io_.onVTKeystroke = this.io_.sendString = this.sendString_.bind(this);
     this.io_.onTerminalResize = this.reconcileTmuxWindowSize_.bind(this);
-
 
     window.addEventListener('beforeunload', (e) => {
       if (!this.closed_) {

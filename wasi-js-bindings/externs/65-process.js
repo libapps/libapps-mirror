@@ -7,8 +7,6 @@
  * @externs
  */
 
-/**
- */
 class Process {
   /**
    * @param {{

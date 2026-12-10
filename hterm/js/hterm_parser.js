@@ -278,7 +278,6 @@ hterm.Parser.prototype.parseString = function() {
   throw this.error('Unterminated string literal');
 };
 
-
 /**
  * Parse an escape code from the current position (which should point to
  * the first character AFTER the leading backslash.)
@@ -346,7 +345,6 @@ hterm.Parser.prototype.parsePattern = function(pattern) {
 
   return ary[0];
 };
-
 
 /**
  * Advance the current position.
