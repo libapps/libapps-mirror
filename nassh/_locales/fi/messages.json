@@ -977,6 +977,9 @@
 	"relay_retry": {
 		"message": "Yritetään uudelleen…"
 	},
+	"relay_trust_prompt": {
+		"message": "Välityspalvelimen nimeltä \"$1\" aitoutta ei voida vahvistaa.\nHaluatko käyttää tätä palvelinta?"
+	},
 	"remove_label": {
 		"message": "Poista"
 	},

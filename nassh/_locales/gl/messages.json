@@ -995,6 +995,9 @@
 	"relay_retry": {
 		"message": "Tentándoo de novo…"
 	},
+	"relay_trust_prompt": {
+		"message": "Non se puido establecer a autenticidade do servidor de transmisión \"$1\".\nQueres usalo igual?"
+	},
 	"remove_label": {
 		"message": "Quitar"
 	},

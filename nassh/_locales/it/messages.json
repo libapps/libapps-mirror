@@ -986,6 +986,9 @@
 	"relay_retry": {
 		"message": "Nuovo tentativo…"
 	},
+	"relay_trust_prompt": {
+		"message": "Impossibile stabilire l'autenticità del server di inoltro \"$1\".\nVuoi utilizzare questo server?"
+	},
 	"remove_label": {
 		"message": "Rimuovi"
 	},

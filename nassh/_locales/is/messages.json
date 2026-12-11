@@ -1049,6 +1049,9 @@
 	"relay_retry": {
 		"message": "Reynir aftur..."
 	},
+	"relay_trust_prompt": {
+		"message": "Ekki er hægt að staðfesta áreiðanleika færsluþjónsins „$1“.\nViltu nota þennan þjón?"
+	},
 	"remove_label": {
 		"message": "Fjarlægja"
 	},

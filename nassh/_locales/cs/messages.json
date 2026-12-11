@@ -977,6 +977,9 @@
 	"relay_retry": {
 		"message": "Další pokus..."
 	},
+	"relay_trust_prompt": {
+		"message": "Důvěryhodnost přenosového serveru $1 se nepodařilo ověřit.\nChcete tento server použít?"
+	},
 	"remove_label": {
 		"message": "Odstranit"
 	},

@@ -974,6 +974,9 @@
 	"relay_retry": {
 		"message": "再試行しています..."
 	},
+	"relay_trust_prompt": {
+		"message": "リレーサーバー「$1」の信頼性を確認できません。\nこのサーバーを使用しますか？"
+	},
 	"remove_label": {
 		"message": "削除"
 	},

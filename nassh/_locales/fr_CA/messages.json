@@ -980,6 +980,9 @@
 	"relay_retry": {
 		"message": "Nouvelle tentative en cours…"
 	},
+	"relay_trust_prompt": {
+		"message": "Impossible d'établir l'authenticité du serveur de relais « $1 ».\nVoulez-vous utiliser ce serveur?"
+	},
 	"remove_label": {
 		"message": "Retirer"
 	},
