@@ -971,6 +971,9 @@
 	"relay_retry": {
 		"message": "Mencuba semula…"
 	},
+	"relay_trust_prompt": {
+		"message": "Kesahihan pelayan geganti '$1' tidak dapat ditentukan.\nAdakah anda mahu menggunakan pelayan ini?"
+	},
 	"remove_label": {
 		"message": "Alih keluar"
 	},
