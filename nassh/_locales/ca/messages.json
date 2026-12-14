@@ -980,6 +980,9 @@
 	"relay_retry": {
 		"message": "S'està tornant a provar..."
 	},
+	"relay_trust_prompt": {
+		"message": "No es pot establir l 'autenticitat del servidor de retransmissió \"$1\".\nVols utilitzar aquest servidor?"
+	},
 	"remove_label": {
 		"message": "Suprimeix"
 	},

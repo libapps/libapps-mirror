@@ -1079,6 +1079,9 @@
 	"relay_retry": {
 		"message": "Vnovičen poskus ..."
 	},
+	"relay_trust_prompt": {
+		"message": "Pristnosti posredniškega strežnika »$1« ni mogoče ugotoviti.\nAli želite uporabiti ta strežnik?"
+	},
 	"remove_label": {
 		"message": "Odstrani"
 	},
