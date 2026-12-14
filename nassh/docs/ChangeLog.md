@@ -1,3 +1,19 @@
+# 0.83, 2026-12-16, OpenSSH 10.6p2 upgrade.
+
+* manifest: Add extension_ids wildcard.
+* wassh: sockets: Use typeof for Direct Sockets isSupported checks.
+* relay: Prompt user to trust new proxy hosts.
+* command: Flatten run async a little.
+* command: Reset mouse tracking and alt screen on exit/reconnect.
+* ssh_client: openssh: Upgrade to 10.6p2.
+* nassh: Convert to Math.sumPrecise.
+* l10n: Update translations.
+* nassh: Expose connected hostname as a URL query parameter.
+* manifest: Restrict COEP.
+* manifest: Restrict COOP.
+* plugin: Update to 0.82.
+* manifest: Disable <object> usage via CSP.
+
 # 0.82, 2026-10-12, OpenSSH 10.6 upgrade.
 
 * command: Log an error if plugin loading failed.
