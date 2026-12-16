@@ -969,7 +969,7 @@ it('status-report', function() {
   this.terminal.io.sendString = (str) => resultString = str;
 
   this.terminal.interpret('\x1b[5n');
-  assert.equal(resultString, '\x1b0n');
+  assert.equal(resultString, '\x1b[0n');
 
   resultString = '';
 
