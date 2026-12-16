@@ -368,6 +368,7 @@ For example:
 |    7 | Set current directory              | Ignored                 | ESC ] 7 ; directory \a |
 |    8 | Set hyperlink                      | Supported               | ESC ] 8 ; id=foo ; uri \a text ESC ] 8 ;; \a |
 |    9 | iTerm2 Growl notifications         | Supported               | ESC ] 9 ; [message] \a |
+|    9 | ConEmu task progress               | Ignored                 | ESC ] 9 ; 4 ; [state] ; [progress] \a |
 |   10 | Set foreground color               | Supported               | ESC ] 10 ; [X11 color spec] \a |
 |   11 | Set background color               | Supported               | ESC ] 11 ; [X11 color spec] \a |
 |   12 | Set text cursor color              | Supported               | ESC ] 12 ; [X11 color spec] \a |

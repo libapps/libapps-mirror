@@ -1836,6 +1836,23 @@ it('OSC-9', function() {
   this.terminal.interpret('\x1b]9;this is a title\x07');
   assert.equal(2, Notification.count);
   assert.equal('this is a title', Notification.lastCall.body);
+
+  // Task progress notifications (OSC 9;4) should be ignored.
+  this.terminal.interpret('\x1b]9;4;0;0\x07');
+  assert.equal(2, Notification.count);
+
+  // Task progress without explicit progress value.
+  this.terminal.interpret('\x1b]9;4;0\x07');
+  assert.equal(2, Notification.count);
+
+  // Non-OSC-9;4 messages starting with '4' should still notify.
+  this.terminal.interpret('\x1b]9;4\x07');
+  assert.equal(3, Notification.count);
+  assert.equal('4', Notification.lastCall.body);
+
+  this.terminal.interpret('\x1b]9;40;foo\x07');
+  assert.equal(4, Notification.count);
+  assert.equal('40;foo', Notification.lastCall.body);
 });
 
 /**

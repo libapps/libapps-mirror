@@ -2080,6 +2080,12 @@ hterm.VT.OSC['8'] = function(parseState) {
  * @param {!hterm.VT.ParseState} parseState The current parse state.
  */
 hterm.VT.OSC['9'] = function(parseState) {
+  // Ignore ConEmu/Windows Terminal task progress reports (OSC 9;4;<state>
+  // or OSC 9;4;<state>;<progress>), which share the OSC 9 prefix.
+  if (parseState.args[0].startsWith('4;')) {
+    return;
+  }
+
   // This just dumps the entire string as the message.
   hterm.notify({'body': parseState.args[0]});
 };
