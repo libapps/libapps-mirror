@@ -44,8 +44,6 @@ void closefrom(int);
 int dup(int);
 int dup2(int, int);
 int pipe(int[2]);
-int chdir(const char*);
-char* getcwd(char*, size_t);
 
 #define alarm(...) 0
 
