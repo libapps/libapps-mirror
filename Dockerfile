@@ -12,11 +12,11 @@
 
 FROM debian:trixie
 
-ENV DEBIAN_FRONTEND noninteractive
+ENV DEBIAN_FRONTEND=noninteractive
 
 # Since the container runs as root, don't muck with the cache files as the user
 # won't be root outside of the container.  Shouldn't be a performance hit.
-ENV PYTHONDONTWRITEBYTECODE 1
+ENV PYTHONDONTWRITEBYTECODE=1
 
 # apt-utils is used to autoprocess config files during install below.
 RUN apt-get update && apt-get install -y --no-install-recommends apt-utils
@@ -27,8 +27,9 @@ RUN apt-get --assume-yes install --no-install-recommends \
     gcc g++ git make cmake lbzip2 \
     python-is-python3 python3 python3-requests \
     curl zlib1g-dev zip unzip rsync pkg-config xz-utils patch \
-    libasound2 libatk1.0-0 libatk-bridge2.0-0 libatspi2.0-0 libcairo2 \
-    libcups2 libdbus-1-3 libexpat1 libgdk-pixbuf-2.0-0 libglib2.0-0 libgtk-3-0 \
+    libasound2t64 libatk1.0-0t64 libatk-bridge2.0-0t64 libatspi2.0-0t64 \
+    libcairo2 libcups2t64 libdbus-1-3 libexpat1 libgdk-pixbuf-2.0-0 \
+    libglib2.0-0t64 libgtk-3-0t64 \
     libnspr4 libnss3 libpango-1.0-0 libuuid1 libx11-6 libx11-xcb1 libxcb1 \
     libxcomposite1 libxcursor1 libxdamage1 libxext6 libxfixes3 libxi6 \
     libxrandr2 libxrender1 libxss1 libxtst6 default-jre-headless libxcb-dri3-0 \
@@ -50,6 +51,6 @@ RUN git config --system user.email "noreply@google.com"
 RUN git config --system user.name "Secure Shell Builder"
 
 # We control the git content, so we don't need these checks.
-RUN git config --global --add safe.directory "*"
+RUN git config --system --add safe.directory "*"
 
-CMD /libapps/kokoro/build
+CMD ["/libapps/kokoro/build"]
