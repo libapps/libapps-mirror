@@ -920,6 +920,9 @@
 	"new_window_menu_label": {
 		"message": "ਨਵੀਂ ਵਿੰਡੋ"
 	},
+	"no_button_label": {
+		"message": "ਨਹੀਂ"
+	},
 	"ok_button_label": {
 		"message": "ਠੀਕ ਹੈ"
 	},
@@ -1384,6 +1387,9 @@
 	},
 	"write_size_label": {
 		"message": "ਲਿਖਤ ਆਕਾਰ (KiB)"
+	},
+	"yes_button_label": {
+		"message": "ਹਾਂ"
 	},
 	"zoom_warning": {
 		"message": "ਕਿਰਪਾ ਕਰਕੇ Chrome ਮੀਨੂ->ਜ਼ੂਮ 'ਤੇ ਜਾ ਕੇ 100% ਤੱਕ ਜ਼ੂਮ ਕਰੋ"

@@ -1007,6 +1007,9 @@
 	"new_window_menu_label": {
 		"message": "Novo okno"
 	},
+	"no_button_label": {
+		"message": "Ne"
+	},
 	"ok_button_label": {
 		"message": "V redu"
 	},
@@ -1480,6 +1483,9 @@
 	},
 	"write_size_label": {
 		"message": "Velikost pisanja (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Da"
 	},
 	"zoom_warning": {
 		"message": "Nastavite povečavo v Chromovem meniju na 100 %"

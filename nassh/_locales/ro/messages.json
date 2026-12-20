@@ -905,6 +905,9 @@
 	"new_window_menu_label": {
 		"message": "Fereastră nouă"
 	},
+	"no_button_label": {
+		"message": "Nu"
+	},
 	"omnibox_default": {
 		"message": "<url><match>user@hostname[:port]</match></url> Conectați-vă la un profil salvat sau la un nou sistem SSH"
 	},
@@ -973,6 +976,9 @@
 	},
 	"relay_retry": {
 		"message": "Se reîncearcă…"
+	},
+	"relay_trust_prompt": {
+		"message": "Nu se poate stabili autenticitatea serverului de retransmisie $1.\nDoriți să folosiți acest server?"
 	},
 	"remove_label": {
 		"message": "Eliminați"
@@ -1357,6 +1363,9 @@
 	},
 	"write_size_label": {
 		"message": "Dimensiunea de scriere (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Da"
 	},
 	"zoom_warning": {
 		"message": "În meniul Chrome, setați Zoom la 100 %"

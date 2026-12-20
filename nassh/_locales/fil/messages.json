@@ -914,6 +914,9 @@
 	"new_window_menu_label": {
 		"message": "Bagong Window"
 	},
+	"no_button_label": {
+		"message": "Hindi"
+	},
 	"omnibox_default": {
 		"message": "<url><match>user@hostname[:port]</match></url> Kumonekta sa isang naka-save na profile o sa isang bagong ssh system"
 	},
@@ -982,6 +985,9 @@
 	},
 	"relay_retry": {
 		"message": "Sinusubukan ulit..."
+	},
+	"relay_trust_prompt": {
+		"message": "Hindi matukoy ang pagiging tunay ng relay server na '$1.'\nGusto mo bang gamitin ang server na ito?"
 	},
 	"remove_label": {
 		"message": "Alisin"
@@ -1318,6 +1324,9 @@
 	},
 	"write_size_label": {
 		"message": "Laki ng Pag-write (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Oo"
 	},
 	"zoom_warning": {
 		"message": "Pakitakda ang Menu ng Chrome->Zoom sa 100%"

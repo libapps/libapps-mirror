@@ -902,6 +902,9 @@
 	"new_window_menu_label": {
 		"message": "Uus aken"
 	},
+	"no_button_label": {
+		"message": "Ei"
+	},
 	"omnibox_default": {
 		"message": "<url><match>user@hostname[:port]</match></url> Looge ühendus salvestatud profiiliga või uue SSH-süsteemiga"
 	},
@@ -967,6 +970,9 @@
 	},
 	"relay_retry": {
 		"message": "Uuesti proovimine …"
+	},
+	"relay_trust_prompt": {
+		"message": "Edastusserveri „$1“ autentsust ei saa tuvastada.\nKas soovite seda serverit kasutada?"
 	},
 	"remove_label": {
 		"message": "Eemalda"
@@ -1354,6 +1360,9 @@
 	},
 	"write_size_label": {
 		"message": "Maht kirjutamisel (kB)"
+	},
+	"yes_button_label": {
+		"message": "Jah"
 	},
 	"zoom_warning": {
 		"message": "Seadistage suumi tase Chrome'i menüüs 100%-le"

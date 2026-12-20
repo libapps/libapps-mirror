@@ -920,6 +920,9 @@
 	"new_window_menu_label": {
 		"message": "Νέο παράθυρο"
 	},
+	"no_button_label": {
+		"message": "Όχι"
+	},
 	"ok_button_label": {
 		"message": "ΟΚ"
 	},
@@ -988,6 +991,9 @@
 	},
 	"relay_retry": {
 		"message": "Επανάληψη…"
+	},
+	"relay_trust_prompt": {
+		"message": "Δεν είναι δυνατή η επαλήθευση της αυθεντικότητας του διακομιστή αναμετάδοσης $1.\nΘέλετε να χρησιμοποιήσετε αυτόν τον διακομιστή;"
 	},
 	"remove_label": {
 		"message": "Κατάργηση"
@@ -1390,6 +1396,9 @@
 	},
 	"write_size_label": {
 		"message": "Μέγεθος εγγραφής (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Ναι"
 	},
 	"zoom_warning": {
 		"message": "Ρυθμίστε το Μενού του Chrome->Εστίαση σε 100%"

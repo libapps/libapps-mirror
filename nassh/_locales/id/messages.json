@@ -935,6 +935,9 @@
 	"new_window_menu_label": {
 		"message": "Jendela Baru"
 	},
+	"no_button_label": {
+		"message": "Tidak"
+	},
 	"ok_button_label": {
 		"message": "Oke"
 	},
@@ -1006,6 +1009,9 @@
 	},
 	"relay_retry": {
 		"message": "Mencoba ulang ..."
+	},
+	"relay_trust_prompt": {
+		"message": "Keaslian server relai '$1' tidak dapat dipastikan.\nIngin menggunakan server ini?"
 	},
 	"remove_label": {
 		"message": "Hapus"
@@ -1369,6 +1375,9 @@
 	},
 	"write_size_label": {
 		"message": "Ukuran Tulis (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Ya"
 	},
 	"zoom_warning": {
 		"message": "Harap setel Menu Chrome->Zoom ke 100%"

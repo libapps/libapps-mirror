@@ -926,6 +926,9 @@
 	"new_window_menu_label": {
 		"message": "Ireki beste leiho bat"
 	},
+	"no_button_label": {
+		"message": "Ez"
+	},
 	"ok_button_label": {
 		"message": "Ados"
 	},
@@ -997,6 +1000,9 @@
 	},
 	"relay_retry": {
 		"message": "Berriro saiatzen…"
+	},
+	"relay_trust_prompt": {
+		"message": "Ezin da egiaztatu $1 birtransmisio-zerbitzariaren egiazkotasuna.\nZerbitzari hau erabili nahi duzu?"
 	},
 	"remove_label": {
 		"message": "Kendu"
@@ -1405,6 +1411,9 @@
 	},
 	"write_size_label": {
 		"message": "Idazketa-tamaina (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Bai"
 	},
 	"zoom_warning": {
 		"message": "Chrome-ko menuan, ezarri zooma % 100ean"

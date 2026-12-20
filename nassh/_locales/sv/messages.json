@@ -902,6 +902,9 @@
 	"new_window_menu_label": {
 		"message": "Nytt fönster"
 	},
+	"no_button_label": {
+		"message": "Nej"
+	},
 	"omnibox_default": {
 		"message": "<url><match>user@hostname[:port]</match></url> Anslut till en sparad profil eller ett nytt ssh-system"
 	},
@@ -970,6 +973,9 @@
 	},
 	"relay_retry": {
 		"message": "Försöker igen …"
+	},
+	"relay_trust_prompt": {
+		"message": "Det gick inte att fastställa äktheten för reläservern $1.\nVill du använda den här servern?"
 	},
 	"remove_label": {
 		"message": "Ta bort"
@@ -1363,6 +1369,9 @@
 	},
 	"write_size_label": {
 		"message": "Skrivstorlek (kB)"
+	},
+	"yes_button_label": {
+		"message": "Ja"
 	},
 	"zoom_warning": {
 		"message": "Öppna Chrome-menyn > ställ in Zoom på 100 %"

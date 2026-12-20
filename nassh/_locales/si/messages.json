@@ -989,6 +989,9 @@
 	"new_window_menu_label": {
 		"message": "නව කවුළුව"
 	},
+	"no_button_label": {
+		"message": "නැත"
+	},
 	"ok_button_label": {
 		"message": "හරි"
 	},
@@ -1060,6 +1063,9 @@
 	},
 	"relay_retry": {
 		"message": "යළි උත්සාහ කෙරේ..."
+	},
+	"relay_trust_prompt": {
+		"message": "'$1' ප්‍රතිසම්ප්‍රේෂණ සේවාදායකයේ සත්‍යතාව තහවුරු කළ නොහැක.\nඔබට මෙම සේවාදායකය භාවිතා කිරීමට අවශ්‍ය ද?"
 	},
 	"remove_label": {
 		"message": "ඉවත් කරන්න"
@@ -1462,6 +1468,9 @@
 	},
 	"write_size_label": {
 		"message": "ලිවීමේ තරම (KiB)"
+	},
+	"yes_button_label": {
+		"message": "ඔව්"
 	},
 	"zoom_warning": {
 		"message": "Chrome මෙනුව->විශාලනය 100% වෙත සකසන්න"

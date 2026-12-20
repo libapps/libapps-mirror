@@ -935,6 +935,9 @@
 	"new_window_menu_label": {
 		"message": "វិនដូ​ថ្មី"
 	},
+	"no_button_label": {
+		"message": "ទេ"
+	},
 	"ok_button_label": {
 		"message": "យល់ព្រម"
 	},
@@ -1402,6 +1405,9 @@
 	},
 	"write_size_label": {
 		"message": "ទំហំនៃការសរសេរ (KiB)"
+	},
+	"yes_button_label": {
+		"message": "បាទ/ចាស"
 	},
 	"zoom_warning": {
 		"message": "សូមកំណត់ម៉ឺនុយ Chrome->ពង្រីកទៅ 100%"

@@ -911,6 +911,9 @@
 	"new_window_menu_label": {
 		"message": "ახალი ფანჯარა"
 	},
+	"no_button_label": {
+		"message": "არა"
+	},
 	"ok_button_label": {
 		"message": "კარგი"
 	},
@@ -1381,6 +1384,9 @@
 	},
 	"write_size_label": {
 		"message": "ჩაწერის ზომა (კიბიბაიტი)"
+	},
+	"yes_button_label": {
+		"message": "დიახ"
 	},
 	"zoom_warning": {
 		"message": "გადადით აქ: Chrome-ის მენიუ -> მასშტაბირება და აირჩიეთ 100%"

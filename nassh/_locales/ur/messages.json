@@ -962,6 +962,9 @@
 	"new_window_menu_label": {
 		"message": "نئی ونڈو"
 	},
+	"no_button_label": {
+		"message": "نہیں"
+	},
 	"ok_button_label": {
 		"message": "ٹھیک ہے"
 	},
@@ -1033,6 +1036,9 @@
 	},
 	"relay_retry": {
 		"message": "دوبارہ کوشش کی جا رہی ہے..."
+	},
+	"relay_trust_prompt": {
+		"message": "ریلے سرور '$1' کی صداقت قائم نہیں کی جا سکتی۔\nکیا آپ یہ سرور استعمال کرنا چاہتے ہیں؟"
 	},
 	"remove_label": {
 		"message": "ہٹائیں"
@@ -1432,6 +1438,9 @@
 	},
 	"write_size_label": {
 		"message": "لکھنے کا سائز (KiB)"
+	},
+	"yes_button_label": {
+		"message": "ہاں"
 	},
 	"zoom_warning": {
 		"message": "براہ کرم Chrome مینیو->زوم کو ‎100% پر سیٹ کریں"

@@ -977,6 +977,9 @@
 	"new_window_menu_label": {
 		"message": "Нове вікно"
 	},
+	"no_button_label": {
+		"message": "Ні"
+	},
 	"omnibox_default": {
 		"message": "<url><match>user@hostname[:port]</match></url> Підключіться до збереженого профілю чи нової системи SSH"
 	},
@@ -1042,6 +1045,9 @@
 	},
 	"relay_retry": {
 		"message": "Повторна спроба…"
+	},
+	"relay_trust_prompt": {
+		"message": "Не вдалося встановити автентичність сервера ретрансляції \"$1\".\nУсе одно використовувати цей сервер?"
 	},
 	"remove_label": {
 		"message": "Вилучити"
@@ -1447,6 +1453,9 @@
 	},
 	"write_size_label": {
 		"message": "Розмір блока запису (КіБ)"
+	},
+	"yes_button_label": {
+		"message": "Так"
 	},
 	"zoom_warning": {
 		"message": "Виберіть меню Chrome -> Масштаб 100%"

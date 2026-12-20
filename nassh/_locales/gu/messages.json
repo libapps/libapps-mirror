@@ -908,6 +908,9 @@
 	"new_window_menu_label": {
 		"message": "નવી વિંડો"
 	},
+	"no_button_label": {
+		"message": "ના"
+	},
 	"ok_button_label": {
 		"message": "ઓકે"
 	},
@@ -979,6 +982,9 @@
 	},
 	"relay_retry": {
 		"message": "ફરી પ્રયાસ કરી રહ્યાં છીએ…"
+	},
+	"relay_trust_prompt": {
+		"message": "રીલે સર્વર '$1'ની પ્રમાણિતતા સ્થાપિત કરી શકાતી નથી.\nશું તમે આ સર્વરનો ઉપયોગ કરવા માગો છો?"
 	},
 	"remove_label": {
 		"message": "કાઢી નાખો"
@@ -1378,6 +1384,9 @@
 	},
 	"write_size_label": {
 		"message": "લખવાનું કદ (KiB)"
+	},
+	"yes_button_label": {
+		"message": "હા"
 	},
 	"zoom_warning": {
 		"message": "કૃપા કરીને Chrome મેનૂ-> નાનું-મોટું કરોને 100% પર સેટ કરો"

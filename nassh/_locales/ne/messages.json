@@ -908,6 +908,9 @@
 	"new_window_menu_label": {
 		"message": "नयाँ विन्डो"
 	},
+	"no_button_label": {
+		"message": "अहँ"
+	},
 	"ok_button_label": {
 		"message": "ठिक छ"
 	},
@@ -979,6 +982,9 @@
 	},
 	"relay_retry": {
 		"message": "पुनः प्रयास गर्दै..."
+	},
+	"relay_trust_prompt": {
+		"message": "रिले सर्भर \"$1\" को प्रामाणिकता पुष्टि गर्न सकिएन।\nतपाईं यो सर्भर प्रयोग गर्न चाहनुहुन्छ?"
 	},
 	"remove_label": {
 		"message": "हटाउनुहोस्"
@@ -1378,6 +1384,9 @@
 	},
 	"write_size_label": {
 		"message": "राइट गरिने ब्लकका आकार (KiB)"
+	},
+	"yes_button_label": {
+		"message": "अँ"
 	},
 	"zoom_warning": {
 		"message": "कृपया Chrome मेनु->जुम सेट गरी १००% बनाउनुहोस्"

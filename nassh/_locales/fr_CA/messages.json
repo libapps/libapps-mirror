@@ -911,6 +911,9 @@
 	"new_window_menu_label": {
 		"message": "Nouvelle fenêtre"
 	},
+	"no_button_label": {
+		"message": "Non"
+	},
 	"omnibox_default": {
 		"message": "<url><match>utilisateur@nomdhote[:port]</match></url> Permet de se connecter à un profil enregistré ou à un nouveau système SSH"
 	},
@@ -1375,6 +1378,9 @@
 	},
 	"write_size_label": {
 		"message": "Taille d'écriture (en Kio)"
+	},
+	"yes_button_label": {
+		"message": "Oui"
 	},
 	"zoom_warning": {
 		"message": "Dans le menu Chrome, veuillez définir le zoom sur 100 %"

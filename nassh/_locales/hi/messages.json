@@ -965,6 +965,9 @@
 	"new_window_menu_label": {
 		"message": "नई विंडो"
 	},
+	"no_button_label": {
+		"message": "नहीं"
+	},
 	"ok_button_label": {
 		"message": "ठीक है"
 	},
@@ -1450,6 +1453,9 @@
 	},
 	"write_size_label": {
 		"message": "लिखावट का साइज़ (किलोबाइट में)"
+	},
+	"yes_button_label": {
+		"message": "हां"
 	},
 	"zoom_warning": {
 		"message": "कृपया Chrome मेन्यू->ज़ूम को 100% पर सेट करें"

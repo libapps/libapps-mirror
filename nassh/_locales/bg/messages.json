@@ -914,6 +914,9 @@
 	"new_window_menu_label": {
 		"message": "Нов прозорец"
 	},
+	"no_button_label": {
+		"message": "Не"
+	},
 	"omnibox_default": {
 		"message": "<url><match>user@hostname[:port]</match></url> Свържете се със запазен потребителски профил или нова SSH система"
 	},
@@ -1384,6 +1387,9 @@
 	},
 	"write_size_label": {
 		"message": "Размер при запис (КБ)"
+	},
+	"yes_button_label": {
+		"message": "Да"
 	},
 	"zoom_warning": {
 		"message": "Моля, задайте 100% за „Промяна на мащаба“ в менюто на Chrome"

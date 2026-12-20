@@ -953,6 +953,9 @@
 	"new_window_menu_label": {
 		"message": "Iwindi Elisha"
 	},
+	"no_button_label": {
+		"message": "Cha"
+	},
 	"ok_button_label": {
 		"message": "KULUNGILE"
 	},
@@ -1024,6 +1027,9 @@
 	},
 	"relay_retry": {
 		"message": "Izama futhi..."
+	},
+	"relay_trust_prompt": {
+		"message": "Ubuqiniso beseva yokudlulisa imilayezo ethi '$1' abukwazi ukuqinisekiswa.\nIngabe uyafuna ukusebenzisa le seva?"
 	},
 	"remove_label": {
 		"message": "Susa"
@@ -1432,6 +1438,9 @@
 	},
 	"write_size_label": {
 		"message": "Bhala usayizi (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Yebo"
 	},
 	"zoom_warning": {
 		"message": "Sicela usethe imenyu ye-Chrome->Sondeza ku-100%"

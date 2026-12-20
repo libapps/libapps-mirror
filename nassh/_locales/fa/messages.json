@@ -974,6 +974,9 @@
 	"new_window_menu_label": {
 		"message": "پنجره جدید"
 	},
+	"no_button_label": {
+		"message": "نه"
+	},
 	"ok_button_label": {
 		"message": "تأیید"
 	},
@@ -1045,6 +1048,9 @@
 	},
 	"relay_retry": {
 		"message": "در حال تلاش مجدد…"
+	},
+	"relay_trust_prompt": {
+		"message": "اصالت سرور واسط «$1» قابل تأیید نیست.\nمی‌خواهید از این سرور استفاده کنید؟"
 	},
 	"remove_label": {
 		"message": "برداشتن"
@@ -1450,6 +1456,9 @@
 	},
 	"write_size_label": {
 		"message": "اندازه نوشتن (کیلوبایت)"
+	},
+	"yes_button_label": {
+		"message": "بله"
 	},
 	"zoom_warning": {
 		"message": "لطفاً «منوی Chrome->بزرگ‌نمایی» را روی ۱۰۰٪ تنظیم کنید"

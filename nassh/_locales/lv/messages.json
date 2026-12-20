@@ -920,6 +920,9 @@
 	"new_window_menu_label": {
 		"message": "Jauns logs"
 	},
+	"no_button_label": {
+		"message": "Nē"
+	},
 	"ok_button_label": {
 		"message": "Labi"
 	},
@@ -991,6 +994,9 @@
 	},
 	"relay_retry": {
 		"message": "Notiek atkārtots mēģinājums..."
+	},
+	"relay_trust_prompt": {
+		"message": "Nevar noteikt pārraides servera “$1” autentiskumu.\nVai vēlaties izmantot šo serveri?"
 	},
 	"remove_label": {
 		"message": "Noņemt"
@@ -1393,6 +1399,9 @@
 	},
 	"write_size_label": {
 		"message": "Rakstīšanas lielums (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Jā"
 	},
 	"zoom_warning": {
 		"message": "Lūdzu, iestatiet vienumu Chrome izvēlne -> Tālummaiņa līdz 100%."

@@ -974,6 +974,9 @@
 	"new_window_menu_label": {
 		"message": "ಹೊಸ ವಿಂಡೋ"
 	},
+	"no_button_label": {
+		"message": "ಇಲ್ಲ"
+	},
 	"ok_button_label": {
 		"message": "ಸರಿ"
 	},
@@ -1045,6 +1048,9 @@
 	},
 	"relay_retry": {
 		"message": "ಮರುಪ್ರಯತ್ನಿಸಲಾಗುತ್ತಿದೆ..."
+	},
+	"relay_trust_prompt": {
+		"message": "ರಿಲೇ ಸರ್ವರ್ '$1' ನ ವಿಶ್ವಾಸಾರ್ಹತೆಯನ್ನು ಖಚಿತಪಡಿಸಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ.\nನೀವು ಈ ಸರ್ವರ್ ಅನ್ನು ಬಳಸಲು ಬಯಸುತ್ತೀರಾ?"
 	},
 	"remove_label": {
 		"message": "ತೆಗೆದುಹಾಕಿ"
@@ -1447,6 +1453,9 @@
 	},
 	"write_size_label": {
 		"message": "ಬರೆಯುವ ಗಾತ್ರ (KiB)"
+	},
+	"yes_button_label": {
+		"message": "ಹೌದು"
 	},
 	"zoom_warning": {
 		"message": "Chrome ಮೆನು->100% ಗೆ ಝೂಮ್ ಮಾಡಿ ಎಂಬುದಾಗಿ ಸೆಟ್ ಮಾಡಿ"

@@ -977,6 +977,9 @@
 	"new_window_menu_label": {
 		"message": "Nýr gluggi"
 	},
+	"no_button_label": {
+		"message": "Nei"
+	},
 	"ok_button_label": {
 		"message": "Í lagi"
 	},
@@ -1456,6 +1459,9 @@
 	},
 	"write_size_label": {
 		"message": "Skriftarstærð (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Já"
 	},
 	"zoom_warning": {
 		"message": "Stilltu valmynd Chrome -> Aðdráttur í 100%"

@@ -908,6 +908,9 @@
 	"new_window_menu_label": {
 		"message": "Nové okno"
 	},
+	"no_button_label": {
+		"message": "Nie"
+	},
 	"omnibox_default": {
 		"message": "<url><match>user@hostname[:port]</match></url> Pripojte sa k uloženému profilu alebo novému systému ssh"
 	},
@@ -976,6 +979,9 @@
 	},
 	"relay_retry": {
 		"message": "Pokus sa opakuje..."
+	},
+	"relay_trust_prompt": {
+		"message": "Autentickosť prenosového servera $1 sa nedá overiť.\nChcete použiť tento server?"
 	},
 	"remove_label": {
 		"message": "Odstrániť"
@@ -1378,6 +1384,9 @@
 	},
 	"write_size_label": {
 		"message": "Veľkosť zápisu (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Áno"
 	},
 	"zoom_warning": {
 		"message": "Nastavte priblíženie alebo oddialenie v Ponuke Chrome na 100 %"

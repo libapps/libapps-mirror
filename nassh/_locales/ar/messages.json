@@ -926,6 +926,9 @@
 	"new_window_menu_label": {
 		"message": "نافذة جديدة"
 	},
+	"no_button_label": {
+		"message": "لا"
+	},
 	"ok_button_label": {
 		"message": "حسنًا"
 	},
@@ -1408,6 +1411,9 @@
 	},
 	"write_size_label": {
 		"message": "حجم الكتابة (كيلوبايت)"
+	},
+	"yes_button_label": {
+		"message": "نعم"
 	},
 	"zoom_warning": {
 		"message": "يُرجى ضبط قائمة Chrome->تكبير/تصغير على 100%."

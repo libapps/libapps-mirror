@@ -911,6 +911,9 @@
 	"new_window_menu_label": {
 		"message": "Új ablak"
 	},
+	"no_button_label": {
+		"message": "Nem"
+	},
 	"omnibox_default": {
 		"message": "<url><match>user@hostname[:port]</match></url> Csatlakozás mentett profilhoz vagy új SSH-rendszerhez"
 	},
@@ -979,6 +982,9 @@
 	},
 	"relay_retry": {
 		"message": "Újrapróbálkozás…"
+	},
+	"relay_trust_prompt": {
+		"message": "A(z) „$1” továbbítószerver hitelessége nem állapítható meg.\nSzeretné ezt a szervert használni?"
 	},
 	"remove_label": {
 		"message": "Eltávolítás"
@@ -1381,6 +1387,9 @@
 	},
 	"write_size_label": {
 		"message": "Írási méret (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Igen"
 	},
 	"zoom_warning": {
 		"message": "Állítsa be a Chrome Menü -> Nagyítás értékét 100%-ra"

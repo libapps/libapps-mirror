@@ -974,6 +974,9 @@
 	"new_window_menu_label": {
 		"message": "కొత్త విండో"
 	},
+	"no_button_label": {
+		"message": "కాదు"
+	},
 	"ok_button_label": {
 		"message": "సరే"
 	},
@@ -1045,6 +1048,9 @@
 	},
 	"relay_retry": {
 		"message": "మళ్లీ ప్రయత్నిస్తోంది..."
+	},
+	"relay_trust_prompt": {
+		"message": "రిలే సర్వర్ '$1' ప్రామాణికతను నిర్ధారించడం సాధ్యం కాదు.\nమీరు ఈ సర్వర్‌ను ఉపయోగించాలనుకుంటున్నారా?"
 	},
 	"remove_label": {
 		"message": "తీసివేయండి"
@@ -1447,6 +1453,9 @@
 	},
 	"write_size_label": {
 		"message": "రాత సైజ్‌ (KiB)"
+	},
+	"yes_button_label": {
+		"message": "అవును"
 	},
 	"zoom_warning": {
 		"message": "Chrome మెనూ->జూమ్‌ను 100%కు సెట్ చేయండి"

@@ -917,6 +917,9 @@
 	"new_window_menu_label": {
 		"message": "Nova janela"
 	},
+	"no_button_label": {
+		"message": "Não"
+	},
 	"omnibox_default": {
 		"message": "<url><match>user@hostname[:port]</match></url> Estabeleça ligação a um perfil guardado ou a um novo sistema SSH"
 	},
@@ -985,6 +988,9 @@
 	},
 	"relay_retry": {
 		"message": "A tentar novamente…"
+	},
+	"relay_trust_prompt": {
+		"message": "Não é possível estabelecer a autenticidade do servidor de transmissão \"$1\".\nQuer usar este servidor?"
 	},
 	"remove_label": {
 		"message": "Remover"
@@ -1378,6 +1384,9 @@
 	},
 	"write_size_label": {
 		"message": "Tamanho de escrita (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Sim"
 	},
 	"zoom_warning": {
 		"message": "Defina o menu do Chrome->Zoom para 100%"

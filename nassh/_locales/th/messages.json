@@ -917,6 +917,9 @@
 	"new_window_menu_label": {
 		"message": "หน้าต่างใหม่"
 	},
+	"no_button_label": {
+		"message": "ไม่"
+	},
 	"ok_button_label": {
 		"message": "ตกลง"
 	},
@@ -988,6 +991,9 @@
 	},
 	"relay_retry": {
 		"message": "กำลังลองใหม่..."
+	},
+	"relay_trust_prompt": {
+		"message": "ยืนยันความน่าเชื่อถือของรีเลย์เซิร์ฟเวอร์ \"$1\" ไม่ได้\nคุณต้องการใช้เซิร์ฟเวอร์นี้ไหม"
 	},
 	"remove_label": {
 		"message": "นำออก"
@@ -1381,6 +1387,9 @@
 	},
 	"write_size_label": {
 		"message": "ขนาดการเขียน (KiB)"
+	},
+	"yes_button_label": {
+		"message": "ใช่"
 	},
 	"zoom_warning": {
 		"message": "โปรดตั้งค่าเมนู Chrome->ซูมเป็น 100%"

@@ -923,6 +923,9 @@
 	"new_window_menu_label": {
 		"message": "Nova ventá"
 	},
+	"no_button_label": {
+		"message": "Non"
+	},
 	"ok_button_label": {
 		"message": "Aceptar"
 	},
@@ -1390,6 +1393,9 @@
 	},
 	"write_size_label": {
 		"message": "Tamaño de escritura (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Si"
 	},
 	"zoom_warning": {
 		"message": "Accede ao menú de Chrome e establece o zoom no 100 %"

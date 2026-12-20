@@ -965,6 +965,9 @@
 	"new_window_menu_label": {
 		"message": "ໜ້າຈໍໃໝ່"
 	},
+	"no_button_label": {
+		"message": "ບໍ່"
+	},
 	"ok_button_label": {
 		"message": "ຕົກລົງ"
 	},
@@ -1432,6 +1435,9 @@
 	},
 	"write_size_label": {
 		"message": "ຂະໜາດການຂຽນ (KiB)"
+	},
+	"yes_button_label": {
+		"message": "ແມ່ນ"
 	},
 	"zoom_warning": {
 		"message": "ກະລຸນາຕັ້ງຄ່າ ເມນູ Chrome->ຊູມ ເປັນ 100%"

@@ -923,6 +923,9 @@
 	"new_window_menu_label": {
 		"message": "Dritare e re"
 	},
+	"no_button_label": {
+		"message": "Jo"
+	},
 	"ok_button_label": {
 		"message": "Në rregull"
 	},
@@ -994,6 +997,9 @@
 	},
 	"relay_retry": {
 		"message": "Po riprovon..."
+	},
+	"relay_trust_prompt": {
+		"message": "Vërtetësia e serverit rele \"$1\" nuk mund të përcaktohet.\nDëshiron ta përdorësh këtë server?"
 	},
 	"remove_label": {
 		"message": "Hiq"
@@ -1402,6 +1408,9 @@
 	},
 	"write_size_label": {
 		"message": "Madhësia e shkrimit (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Po"
 	},
 	"zoom_warning": {
 		"message": "Cakto Menyja e Chrome->Zmadho në 100%"

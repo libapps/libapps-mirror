@@ -911,6 +911,9 @@
 	"new_window_menu_label": {
 		"message": "새 창"
 	},
+	"no_button_label": {
+		"message": "아니요"
+	},
 	"ok_button_label": {
 		"message": "확인"
 	},
@@ -979,6 +982,9 @@
 	},
 	"relay_retry": {
 		"message": "다시 시도하는 중..."
+	},
+	"relay_trust_prompt": {
+		"message": "'$1' 릴레이 서버의 진위 여부를 확인할 수 없습니다.\n이 서버를 사용하시겠습니까?"
 	},
 	"remove_label": {
 		"message": "삭제"
@@ -1375,6 +1381,9 @@
 	},
 	"write_size_label": {
 		"message": "쓰기 크기(KiB)"
+	},
+	"yes_button_label": {
+		"message": "예"
 	},
 	"zoom_warning": {
 		"message": "Chrome 메뉴에서 확대/축소 설정을 100%로 변경하세요."

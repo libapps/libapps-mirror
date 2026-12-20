@@ -980,6 +980,9 @@
 	"new_window_menu_label": {
 		"message": "புதிய சாளரம்"
 	},
+	"no_button_label": {
+		"message": "இல்லை"
+	},
 	"ok_button_label": {
 		"message": "சரி"
 	},
@@ -1048,6 +1051,9 @@
 	},
 	"relay_retry": {
 		"message": "மீண்டும் முயல்கிறது..."
+	},
+	"relay_trust_prompt": {
+		"message": "'$1' ரிலே சேவையகத்தின் நம்பகத்தன்மையை உறுதிப்படுத்த முடியவில்லை.\nஇந்தச் சேவையகத்தைப் பயன்படுத்த விரும்புகிறீர்களா?"
 	},
 	"remove_label": {
 		"message": "அகற்று"
@@ -1447,6 +1453,9 @@
 	},
 	"write_size_label": {
 		"message": "எழுத்து அளவு (KiB)"
+	},
+	"yes_button_label": {
+		"message": "ஆம்"
 	},
 	"zoom_warning": {
 		"message": "Chrome மெனு->100%க்கு அளவை மாற்று என்பதை அமைக்கவும்"

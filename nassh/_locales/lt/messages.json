@@ -965,6 +965,9 @@
 	"new_window_menu_label": {
 		"message": "Naujas langas"
 	},
+	"no_button_label": {
+		"message": "Ne"
+	},
 	"ok_button_label": {
 		"message": "Gerai"
 	},
@@ -1036,6 +1039,9 @@
 	},
 	"relay_retry": {
 		"message": "Bandoma iš naujo..."
+	},
+	"relay_trust_prompt": {
+		"message": "Nepavyko nustatyti perdavimo serverio „$1“ autentiškumo.\nNorite naudoti šį serverį?"
 	},
 	"remove_label": {
 		"message": "Pašalinti"
@@ -1438,6 +1444,9 @@
 	},
 	"write_size_label": {
 		"message": "Rašomo failo dydis (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Taip"
 	},
 	"zoom_warning": {
 		"message": "Nustatykite „Chrome“ mastelį į 100 % pasirinkę meniu -> „Keisti mastelį“"

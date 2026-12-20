@@ -1376,6 +1376,9 @@
 	"write_size_label": {
 		"message": "Tamaño de escritura (KiB)"
 	},
+	"yes_button_label": {
+		"message": "Sí"
+	},
 	"zoom_warning": {
 		"message": "Ve al menú de Chrome y establece el zoom al 100%"
 	}

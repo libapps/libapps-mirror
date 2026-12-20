@@ -995,6 +995,9 @@
 	"new_window_menu_label": {
 		"message": "Nyt vindue"
 	},
+	"no_button_label": {
+		"message": "Nej"
+	},
 	"omnibox_default": {
 		"message": "<url><match>user@hostname[:port]</match></url> Opret forbindelse til en gemt profil eller et nyt SSH-system"
 	},
@@ -1063,6 +1066,9 @@
 	},
 	"relay_retry": {
 		"message": "Prøver igen…"
+	},
+	"relay_trust_prompt": {
+		"message": "Ægtheden af relæserveren \"$1\" kan ikke fastslås.\nVil du bruge denne server?"
 	},
 	"remove_label": {
 		"message": "Fjern"
@@ -1456,6 +1462,9 @@
 	},
 	"write_size_label": {
 		"message": "Skrivestørrelse (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Ja"
 	},
 	"zoom_warning": {
 		"message": "Konfigurer Chrome-menuen -> Vælg 100 % zoom"

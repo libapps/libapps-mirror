@@ -923,6 +923,9 @@
 	"new_window_menu_label": {
 		"message": "Nouvelle fenêtre"
 	},
+	"no_button_label": {
+		"message": "Non"
+	},
 	"omnibox_default": {
 		"message": "<url><match>user@hostname[:port]</match></url> Connectez-vous à un profil enregistré ou à un nouveau système SSH"
 	},
@@ -991,6 +994,9 @@
 	},
 	"relay_retry": {
 		"message": "Nouvelle tentative…"
+	},
+	"relay_trust_prompt": {
+		"message": "Impossible d'établir l'authenticité du serveur de relais \"$1\".\nVoulez-vous utiliser ce serveur ?"
 	},
 	"remove_label": {
 		"message": "Supprimer"
@@ -1381,6 +1387,9 @@
 	},
 	"write_size_label": {
 		"message": "Taille d'écriture (Kio)"
+	},
+	"yes_button_label": {
+		"message": "Oui"
 	},
 	"zoom_warning": {
 		"message": "Dans le menu Chrome, veuillez définir le zoom sur 100 %"

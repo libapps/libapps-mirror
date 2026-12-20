@@ -914,6 +914,9 @@
 	"new_window_menu_label": {
 		"message": "Жаңа терезе"
 	},
+	"no_button_label": {
+		"message": "Жоқ"
+	},
 	"ok_button_label": {
 		"message": "Жарайды"
 	},
@@ -985,6 +988,9 @@
 	},
 	"relay_retry": {
 		"message": "Қайталануда…"
+	},
+	"relay_trust_prompt": {
+		"message": "\"$1\" ретрансляциялық серверінің түпнұсқалығын анықтау мүмкін емес.\nОсы серверді пайдаланғыңыз келе ме?"
 	},
 	"remove_label": {
 		"message": "Өшіру"
@@ -1387,6 +1393,9 @@
 	},
 	"write_size_label": {
 		"message": "Жазылатын өлшем (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Иә"
 	},
 	"zoom_warning": {
 		"message": "Chrome мәзірінде 100% масштабын қойыңыз."

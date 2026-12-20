@@ -911,6 +911,9 @@
 	"new_window_menu_label": {
 		"message": "Nova janela"
 	},
+	"no_button_label": {
+		"message": "Não"
+	},
 	"omnibox_default": {
 		"message": "<url><match>usuário@nomedohost[:porta]</match></url> Conectar a um perfil salvo ou a um novo sistema ssh"
 	},
@@ -979,6 +982,9 @@
 	},
 	"relay_retry": {
 		"message": "Tentando novamente…"
+	},
+	"relay_trust_prompt": {
+		"message": "Não é possível determinar se o servidor de redirecionamento \"$1\" é autêntico.\nQuer se conectar a ele mesmo assim?"
 	},
 	"remove_label": {
 		"message": "Remover"
@@ -1372,6 +1378,9 @@
 	},
 	"write_size_label": {
 		"message": "Tamanho da gravação (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Sim"
 	},
 	"zoom_warning": {
 		"message": "Defina o zoom no menu do Google Chrome para 100%"

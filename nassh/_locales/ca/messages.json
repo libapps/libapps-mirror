@@ -1370,6 +1370,9 @@
 	"write_size_label": {
 		"message": "Mida d'escriptura (KiB)"
 	},
+	"yes_button_label": {
+		"message": "Sí"
+	},
 	"zoom_warning": {
 		"message": "Al menú de Chrome, estableix l'opció Zoom al 100%"
 	}

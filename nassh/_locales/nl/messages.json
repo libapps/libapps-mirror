@@ -905,6 +905,9 @@
 	"new_window_menu_label": {
 		"message": "Nieuw venster"
 	},
+	"no_button_label": {
+		"message": "Nee"
+	},
 	"omnibox_default": {
 		"message": "<url><match>user@hostname[:port]</match></url> Verbinding maken met een opgeslagen profiel of een nieuw SSH-systeem"
 	},
@@ -973,6 +976,9 @@
 	},
 	"relay_retry": {
 		"message": "Opnieuw proberen…"
+	},
+	"relay_trust_prompt": {
+		"message": "De authenticiteit van de relayserver $1 kan niet worden vastgesteld.\nWil je deze server gebruiken?"
 	},
 	"remove_label": {
 		"message": "Verwijderen"
@@ -1366,6 +1372,9 @@
 	},
 	"write_size_label": {
 		"message": "Grootte voor schrijven (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Ja"
 	},
 	"zoom_warning": {
 		"message": "Stel Chrome-menu -> Zoom in op 100%"

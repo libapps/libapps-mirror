@@ -908,6 +908,9 @@
 	"new_window_menu_label": {
 		"message": "Cửa sổ mới"
 	},
+	"no_button_label": {
+		"message": "Không"
+	},
 	"omnibox_default": {
 		"message": "<url><match>người dùng@tên máy chủ[:port]</match></url> Kết nối với một hồ sơ đã lưu hoặc hệ thống SSH mới"
 	},
@@ -976,6 +979,9 @@
 	},
 	"relay_retry": {
 		"message": "Đang thử lại..."
+	},
+	"relay_trust_prompt": {
+		"message": "Không thể xác lập máy chủ chuyển tiếp “$1”.\nBạn có muốn sử dụng máy chủ này không?"
 	},
 	"remove_label": {
 		"message": "Xóa"
@@ -1378,6 +1384,9 @@
 	},
 	"write_size_label": {
 		"message": "Kích thước ghi (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Có"
 	},
 	"zoom_warning": {
 		"message": "Vui lòng đặt Trình đơn Chrome->Thu phóng thành 100%"

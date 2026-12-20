@@ -923,6 +923,9 @@
 	"new_window_menu_label": {
 		"message": "打开新的窗口"
 	},
+	"no_button_label": {
+		"message": "否"
+	},
 	"ok_button_label": {
 		"message": "确定"
 	},
@@ -994,6 +997,9 @@
 	},
 	"relay_retry": {
 		"message": "正在重试…"
+	},
+	"relay_trust_prompt": {
+		"message": "无法确定中继服务器“$1”的真实性。\n是否要使用此服务器？"
 	},
 	"remove_label": {
 		"message": "移除"
@@ -1399,6 +1405,9 @@
 	},
 	"write_size_label": {
 		"message": "写入大小 (KiB)"
+	},
+	"yes_button_label": {
+		"message": "是"
 	},
 	"zoom_warning": {
 		"message": "请转到 Chrome 菜单，然后将“缩放”设为 100%"

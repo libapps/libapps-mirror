@@ -911,6 +911,9 @@
 	"new_window_menu_label": {
 		"message": "Yeni Pencere"
 	},
+	"no_button_label": {
+		"message": "Hayır"
+	},
 	"ok_button_label": {
 		"message": "Tamam"
 	},
@@ -982,6 +985,9 @@
 	},
 	"relay_retry": {
 		"message": "Yeniden deneniyor..."
+	},
+	"relay_trust_prompt": {
+		"message": "\"$1\" röle sunucusunun gerçekliği doğrulanamıyor.\nBu sunucuyu kullanmak istiyor musunuz?"
 	},
 	"remove_label": {
 		"message": "Kaldır"
@@ -1381,6 +1387,9 @@
 	},
 	"write_size_label": {
 		"message": "Yazma Boyutu (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Evet"
 	},
 	"zoom_warning": {
 		"message": "Lütfen Chrome Menüsü->%100'e Yakınlaştır seçeneğini ayarlayın"

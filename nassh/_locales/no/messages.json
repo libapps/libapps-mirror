@@ -902,6 +902,9 @@
 	"new_window_menu_label": {
 		"message": "Nytt vindu"
 	},
+	"no_button_label": {
+		"message": "Nei"
+	},
 	"omnibox_default": {
 		"message": "<url><match>user@hostname[:port]</match></url> Koble til en lagret profil eller et nytt SSH-system"
 	},
@@ -970,6 +973,9 @@
 	},
 	"relay_retry": {
 		"message": "Prøver igjen …"
+	},
+	"relay_trust_prompt": {
+		"message": "Autentisiteten til relétjeneren «$1» kan ikke fastslås.\nVil du bruke denne tjeneren?"
 	},
 	"remove_label": {
 		"message": "Fjern"
@@ -1369,6 +1375,9 @@
 	},
 	"write_size_label": {
 		"message": "Skrivestørrelse (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Ja"
 	},
 	"zoom_warning": {
 		"message": "Sett Zoom til 100 % i Chrome-menyen"

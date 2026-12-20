@@ -905,6 +905,9 @@
 	"new_window_menu_label": {
 		"message": "Tetingkap Baharu"
 	},
+	"no_button_label": {
+		"message": "Tidak"
+	},
 	"omnibox_default": {
 		"message": "<url><match>user@hostname[:port]</match></url> Sambung ke profil yang disimpan atau sistem ssh baharu"
 	},
@@ -1363,6 +1366,9 @@
 	},
 	"write_size_label": {
 		"message": "Saiz Penulisan (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Ya"
 	},
 	"zoom_warning": {
 		"message": "Sila tetapkan Menu Chrome->Zum kepada 100%"

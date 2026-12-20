@@ -980,6 +980,9 @@
 	"new_window_menu_label": {
 		"message": "Dirisha Jipya"
 	},
+	"no_button_label": {
+		"message": "Hapana"
+	},
 	"ok_button_label": {
 		"message": "Sawa"
 	},
@@ -1051,6 +1054,9 @@
 	},
 	"relay_retry": {
 		"message": "Inajaribu tena..."
+	},
+	"relay_trust_prompt": {
+		"message": "Imeshindwa kuthibitisha uhalisi wa seva ya kuelekeza '$1'.\nUngependa kutumia seva hii?"
 	},
 	"remove_label": {
 		"message": "Ondoa"
@@ -1450,6 +1456,9 @@
 	},
 	"write_size_label": {
 		"message": "Ukubwa wa Faili ya Kuandika (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Ndiyo"
 	},
 	"zoom_warning": {
 		"message": "Tafadhali weka Menyu ya Chrome->Kuza kuwa asilimia 100"

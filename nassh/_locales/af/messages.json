@@ -959,6 +959,9 @@
 	"new_window_menu_label": {
 		"message": "Nuwe venster"
 	},
+	"no_button_label": {
+		"message": "Nee"
+	},
 	"omnibox_default": {
 		"message": "<url><match>gebruiker@gasheernaam[:poort]</match></url> Koppel aan 'n gestoorde profiel of 'n nuwe ssh-stelsel"
 	},
@@ -1027,6 +1030,9 @@
 	},
 	"relay_retry": {
 		"message": "Herprobeer tans …"
+	},
+	"relay_trust_prompt": {
+		"message": "Die egtheid van oordragbediener “$1” kan nie bevestig word nie.\nWil jy hierdie bediener gebruik?"
 	},
 	"remove_label": {
 		"message": "Verwyder"
@@ -1426,6 +1432,9 @@
 	},
 	"write_size_label": {
 		"message": "Skryfgrootte (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Ja"
 	},
 	"zoom_warning": {
 		"message": "Stel asseblief Chrome-kieslys->Zoem tot 100%"

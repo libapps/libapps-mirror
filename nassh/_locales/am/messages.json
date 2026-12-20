@@ -938,6 +938,9 @@
 	"new_window_menu_label": {
 		"message": "አዲስ መስኮት"
 	},
+	"no_button_label": {
+		"message": "አይ"
+	},
 	"ok_button_label": {
 		"message": "እሺ"
 	},
@@ -1006,6 +1009,9 @@
 	},
 	"relay_retry": {
 		"message": "ዳግም በመሞከር ላይ..."
+	},
+	"relay_trust_prompt": {
+		"message": "የማስተላለፊያ አገልጋይ «$1» ትክክለኛነት ሊረጋገጥ አይችልም።\nይህን አገልጋይ መጠቀም ይፈልጋሉ?"
 	},
 	"remove_label": {
 		"message": "አስወግድ"
@@ -1420,6 +1426,9 @@
 	},
 	"write_size_label": {
 		"message": "የመጻፊያ መጠን (ኪቢባይት)"
+	},
+	"yes_button_label": {
+		"message": "አዎ"
 	},
 	"zoom_warning": {
 		"message": "እባክዎ Chrome ምናሌ->አጉላ ወደ 100% ያቀናብሩ"

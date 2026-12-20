@@ -995,6 +995,9 @@
 	"relay_retry": {
 		"message": "Reintentando..."
 	},
+	"relay_trust_prompt": {
+		"message": "No se puede establecer la autenticidad del servidor de relay \"$1\".\n¿Quieres usar este servidor?"
+	},
 	"remove_label": {
 		"message": "Quitar"
 	},
@@ -1381,6 +1384,9 @@
 	},
 	"write_size_label": {
 		"message": "Tamaño de escritura (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Sí"
 	},
 	"zoom_warning": {
 		"message": "Ve al menú de Chrome y pon el zoom al 100 %"

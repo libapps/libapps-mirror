@@ -911,6 +911,9 @@
 	"new_window_menu_label": {
 		"message": "Nowe okno"
 	},
+	"no_button_label": {
+		"message": "Nie"
+	},
 	"omnibox_default": {
 		"message": "<url><match>user@hostname[:port]</match></url> Połącz się z zapisanym profilem lub nowym systemem ssh"
 	},
@@ -979,6 +982,9 @@
 	},
 	"relay_retry": {
 		"message": "Próbuję ponownie…"
+	},
+	"relay_trust_prompt": {
+		"message": "Nie można potwierdzić autentyczności serwera przekazującego „$1”.\nCzy chcesz go użyć?"
 	},
 	"remove_label": {
 		"message": "Usuń"
@@ -1375,6 +1381,9 @@
 	},
 	"write_size_label": {
 		"message": "Rozmiar zapisu (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Tak"
 	},
 	"zoom_warning": {
 		"message": "W menu Chrome ustaw powiększenie na 100%"

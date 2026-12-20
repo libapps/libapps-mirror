@@ -908,6 +908,9 @@
 	"new_window_menu_label": {
 		"message": "Nové okno"
 	},
+	"no_button_label": {
+		"message": "Ne"
+	},
 	"omnibox_default": {
 		"message": "<url><match>user@hostname[:port]</match></url> Připojte se k uloženému profilu nebo novému systému SSH"
 	},
@@ -1375,6 +1378,9 @@
 	},
 	"write_size_label": {
 		"message": "Velikost zápisu (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Ano"
 	},
 	"zoom_warning": {
 		"message": "Otevřete nabídku Chrome a nastavte lupu na 100 %."

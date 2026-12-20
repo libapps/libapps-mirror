@@ -1007,6 +1007,9 @@
 	"new_window_menu_label": {
 		"message": "Novi prozor"
 	},
+	"no_button_label": {
+		"message": "Ne"
+	},
 	"ok_button_label": {
 		"message": "U redu"
 	},
@@ -1078,6 +1081,9 @@
 	},
 	"relay_retry": {
 		"message": "Ponovni pokušaj..."
+	},
+	"relay_trust_prompt": {
+		"message": "Autentičnost poslužitelja releja $1 ne može se utvrditi.\nŽelite li upotrijebiti taj poslužitelj?"
 	},
 	"remove_label": {
 		"message": "Ukloni"
@@ -1471,6 +1477,9 @@
 	},
 	"write_size_label": {
 		"message": "Veličina zapisivanja (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Da"
 	},
 	"zoom_warning": {
 		"message": "Zumiranje na Izborniku preglednika Chrome postavite na 100%"

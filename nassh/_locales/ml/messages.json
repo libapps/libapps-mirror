@@ -908,6 +908,9 @@
 	"new_window_menu_label": {
 		"message": "പുതിയ വിന്‍ഡോ"
 	},
+	"no_button_label": {
+		"message": "അല്ല"
+	},
 	"ok_button_label": {
 		"message": "ശരി"
 	},
@@ -1378,6 +1381,9 @@
 	},
 	"write_size_label": {
 		"message": "റൈറ്റ് വലുപ്പം (KiB)"
+	},
+	"yes_button_label": {
+		"message": "അതെ"
 	},
 	"zoom_warning": {
 		"message": "Chrome മെനു സജ്ജീകരിക്കുക->100%-ലേക്ക് സൂം ചെയ്യൂ"

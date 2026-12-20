@@ -923,6 +923,9 @@
 	"new_window_menu_label": {
 		"message": "חלון חדש"
 	},
+	"no_button_label": {
+		"message": "לא"
+	},
 	"ok_button_label": {
 		"message": "אישור"
 	},
@@ -994,6 +997,9 @@
 	},
 	"relay_retry": {
 		"message": "מתבצע ניסיון נוסף..."
+	},
+	"relay_trust_prompt": {
+		"message": "אי אפשר לאשר את האותנטיות של שרת הממסר $1.\nלהשתמש בו בכל זאת?"
 	},
 	"remove_label": {
 		"message": "הסרה"
@@ -1393,6 +1399,9 @@
 	},
 	"write_size_label": {
 		"message": "גודל כתיבה (KiB)"
+	},
+	"yes_button_label": {
+		"message": "כן"
 	},
 	"zoom_warning": {
 		"message": "עליך לעבור אל תפריט Chrome > 'מרחק מהתצוגה' ולשנות את ההגדרה ל-100%."

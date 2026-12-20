@@ -908,6 +908,9 @@
 	"new_window_menu_label": {
 		"message": "Uusi ikkuna"
 	},
+	"no_button_label": {
+		"message": "Ei"
+	},
 	"omnibox_default": {
 		"message": "<url><match>käyttäjä@isäntä[:portti]</match></url> Muodosta yhteys tallennettuun profiiliin tai uuteen ssh-järjestelmään."
 	},
@@ -1384,6 +1387,9 @@
 	},
 	"write_size_label": {
 		"message": "Kirjoituskoko (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Kyllä"
 	},
 	"zoom_warning": {
 		"message": "Aseta Chrome-valikossa zoomin arvoksi 100 %"

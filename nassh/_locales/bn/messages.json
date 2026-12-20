@@ -911,6 +911,9 @@
 	"new_window_menu_label": {
 		"message": "নতুন উইন্ডো খুলুন"
 	},
+	"no_button_label": {
+		"message": "না"
+	},
 	"ok_button_label": {
 		"message": "ঠিক আছে"
 	},
@@ -1390,6 +1393,9 @@
 	},
 	"write_size_label": {
 		"message": "লেখার সাইজ (কিবিবাইট)"
+	},
+	"yes_button_label": {
+		"message": "হ্যাঁ"
 	},
 	"zoom_warning": {
 		"message": "Chrome মেনু->১০০% জুম করুন"

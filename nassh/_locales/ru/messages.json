@@ -911,6 +911,9 @@
 	"new_window_menu_label": {
 		"message": "Новое окно"
 	},
+	"no_button_label": {
+		"message": "Нет"
+	},
 	"ok_button_label": {
 		"message": "ОК"
 	},
@@ -979,6 +982,9 @@
 	},
 	"relay_retry": {
 		"message": "Повторная попытка…"
+	},
+	"relay_trust_prompt": {
+		"message": "Не удалось подтвердить подлинность сервера-ретранслятора $1.\nВсе равно использовать этот сервер?"
 	},
 	"remove_label": {
 		"message": "Удалить"
@@ -1378,6 +1384,9 @@
 	},
 	"write_size_label": {
 		"message": "Размер для записи (КиБ)"
+	},
+	"yes_button_label": {
+		"message": "Да"
 	},
 	"zoom_warning": {
 		"message": "Установите масштаб 100 % в меню Chrome"

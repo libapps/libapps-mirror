@@ -923,6 +923,9 @@
 	"new_window_menu_label": {
 		"message": "開啟新視窗"
 	},
+	"no_button_label": {
+		"message": "否"
+	},
 	"ok_button_label": {
 		"message": "確定"
 	},
@@ -994,6 +997,9 @@
 	},
 	"relay_retry": {
 		"message": "正在重試..."
+	},
+	"relay_trust_prompt": {
+		"message": "無法確認轉發伺服器「$1」的真實性。\n要使用這個伺服器嗎？"
 	},
 	"remove_label": {
 		"message": "移除"
@@ -1396,6 +1402,9 @@
 	},
 	"write_size_label": {
 		"message": "寫入大小 (KiB)"
+	},
+	"yes_button_label": {
+		"message": "是"
 	},
 	"zoom_warning": {
 		"message": "請開啟 Chrome 選單 -> 將 [縮放] 設為 100%"

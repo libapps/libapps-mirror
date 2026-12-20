@@ -908,6 +908,9 @@
 	"new_window_menu_label": {
 		"message": "新規ウインドウ"
 	},
+	"no_button_label": {
+		"message": "いいえ"
+	},
 	"omnibox_default": {
 		"message": "<url><match>user@hostname[:port]</match></url> 保存されているプロファイルまたは新しい SSH システムに接続します"
 	},
@@ -1378,6 +1381,9 @@
 	},
 	"write_size_label": {
 		"message": "書き込みサイズ（KiB）"
+	},
+	"yes_button_label": {
+		"message": "はい"
 	},
 	"zoom_warning": {
 		"message": "Chrome メニューで、[ズーム] を 100% に設定してください"

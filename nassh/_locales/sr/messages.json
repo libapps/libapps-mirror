@@ -914,6 +914,9 @@
 	"new_window_menu_label": {
 		"message": "Нови прозор"
 	},
+	"no_button_label": {
+		"message": "Не"
+	},
 	"ok_button_label": {
 		"message": "Потврди"
 	},
@@ -1387,6 +1390,9 @@
 	},
 	"write_size_label": {
 		"message": "Величина уписивања (KiB)"
+	},
+	"yes_button_label": {
+		"message": "Да"
 	},
 	"zoom_warning": {
 		"message": "Идите у Chrome мени и подесите Зумирање на 100%"
