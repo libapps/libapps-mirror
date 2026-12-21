@@ -350,6 +350,11 @@ export class GSC extends Backend {
               encodeAsWireString(rsaHashConstants.signaturePrefix),
               encodeAsWireString(rawSignature));
         case KeyTypes.ECDSA: {
+          if (rawSignature.length === 0 || rawSignature.length % 2 !== 0) {
+            throw new Error(
+                `GSC.signRequest: invalid ECDSA signature length: ` +
+                `${rawSignature.length}`);
+          }
           const rRaw = rawSignature.subarray(0, rawSignature.length / 2);
           const sRaw = rawSignature.subarray(rawSignature.length / 2);
           const rMpint = encodeAsWireMpint(rRaw);
@@ -525,6 +530,57 @@ async function decodePcscError(error, stack) {
   } else {
     return error;
   }
+}
+
+/**
+ * Convert an ASN.1 DER-encoded ECDSA signature (SEQUENCE of two INTEGERs r and
+ * s) into a fixed-length raw IEEE P1363 signature (r || s).
+ *
+ * ASN.1 INTEGER values are signed big-endian integers of variable length: a
+ * leading 0x00 byte is prepended when the high bit is set, and leading 0x00
+ * bytes are omitted otherwise. Normalizing each component to a fixed byte
+ * length preserves the boundary between r and s.
+ *
+ * @param {!Uint8Array} asn1SignatureBytes The ASN.1 DER-encoded ECDSA
+ *     signature bytes.
+ * @param {number} componentLength The fixed byte length of each signature
+ *     component (r and s) for the curve (e.g. 32 for P-256, 48 for P-384,
+ *     66 for P-521).
+ * @return {!Uint8Array} The raw signature r || s of length
+ *     2 * componentLength.
+ */
+export function decodeAsn1EcdsaSignature(asn1SignatureBytes, componentLength) {
+  const asn1Signature = asn1js.fromBER(asn1SignatureBytes.slice().buffer);
+  if (asn1Signature.offset === -1) {
+    throw new Error('Failed to parse ASN.1 ECDSA signature');
+  }
+  const asn1SequenceBlock = asn1Signature.result.valueBlock;
+  if (!Array.isArray(asn1SequenceBlock.value) ||
+      asn1SequenceBlock.value.length !== 2) {
+    throw new Error('Invalid ASN.1 ECDSA signature structure');
+  }
+
+  const ret = new Uint8Array(componentLength * 2);
+  for (let i = 0; i < 2; ++i) {
+    const valueHex = asn1SequenceBlock.value[i].valueBlock.valueHex;
+    if (!(valueHex instanceof ArrayBuffer) || valueHex.byteLength === 0) {
+      throw new Error('Invalid ASN.1 ECDSA signature component');
+    }
+    const value = new Uint8Array(valueHex);
+    // Strip leading zero bytes (e.g. ASN.1 DER sign padding byte 0x00).
+    let pos = 0;
+    while (value[pos] === 0) {
+      ++pos;
+    }
+    const trimmed = value.subarray(pos);
+    if (trimmed.length > componentLength) {
+      throw new Error(
+          `ASN.1 ECDSA signature component exceeds ${componentLength} ` +
+          `bytes: ${trimmed.length}`);
+    }
+    ret.set(trimmed, (i + 1) * componentLength - trimmed.length);
+  }
+  return ret;
 }
 
 /**
@@ -1865,19 +1921,15 @@ SmartCardManager.prototype.authenticate = async function(data) {
               new Uint8Array(
                   [0x7C, 4 + data.length, 0x82, 0x00, 0x81, data.length]),
               data);
-          const algorithmId =
-              OidToCurveInfo[lib.notNull(keyInfo.curveOid)].pivAlgorithmId;
+          const curveInfo = OidToCurveInfo[lib.notNull(keyInfo.curveOid)];
           const GENERAL_AUTHENTICATE_ECC_APDU_HEADER =
-              [0x00, 0x87, algorithmId, 0x9A];
+              [0x00, 0x87, curveInfo.pivAlgorithmId, 0x9A];
           const signedAuthTemplate =
               DataObject.fromBytes(await this.transmit(new CommandAPDU(
                   ...GENERAL_AUTHENTICATE_ECC_APDU_HEADER, authTemplate)));
           const asn1SignatureBytes = signedAuthTemplate.lookup(0x82).value;
-          const asn1Signature = asn1js.fromBER(asn1SignatureBytes.buffer);
-          const asn1SequenceBlock = asn1Signature.result.valueBlock;
-          const x = asn1SequenceBlock.value[0].valueBlock.valueHex;
-          const y = asn1SequenceBlock.value[1].valueBlock.valueHex;
-          return concatTyped(new Uint8Array(x), new Uint8Array(y));
+          return decodeAsn1EcdsaSignature(
+              asn1SignatureBytes, Math.ceil(curveInfo.keySize / 8));
         }
       }
     }

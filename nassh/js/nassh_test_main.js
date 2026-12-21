@@ -15,6 +15,7 @@ libTest.main({
     'lib_array_tests.js',
     'lib_credential_cache_tests.js',
     'nasftp_cli_tests.js',
+    'nassh_agent_backend_gsc_tests.js',
     'nassh_agent_message_tests.js',
     'nassh_agent_message_types_tests.js',
     'nassh_agent_tests.js',

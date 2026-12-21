@@ -295,13 +295,14 @@ export function decodeOid(asn1Bytes) {
  * before computing the signature (if any). The identifier of a NIST curve
  * appears twice in the public key blob and is thus specified separately. For
  * curves that are to be used with the PIV applet, the algorithm ID is
- * specified.
+ * specified. For ECDSA curves, keySize specifies the curve bit length.
  *
  * @typedef {{
  *     prefix: string,
  *     identifier: string,
  *     hashAlgorithm: string,
- *     pivAlgorithmId: string,
+ *     pivAlgorithmId: number,
+ *     keySize: number,
  * }}
  */
 const CurveInfo = undefined;
@@ -320,17 +321,20 @@ export const OidToCurveInfo = {
     identifier: 'nistp256',
     hashAlgorithm: 'SHA-256',
     pivAlgorithmId: 0x11,
+    keySize: 256,
   },
   '1.3.132.0.34': {
     prefix: 'ecdsa-sha2-',
     identifier: 'nistp384',
     hashAlgorithm: 'SHA-384',
     pivAlgorithmId: 0x14,
+    keySize: 384,
   },
   '1.3.132.0.35': {
     prefix: 'ecdsa-sha2-',
     identifier: 'nistp521',
     hashAlgorithm: 'SHA-512',
+    keySize: 521,
   },
   '1.3.6.1.4.1.11591.15.1': {
     prefix: 'ssh-ed25519',
