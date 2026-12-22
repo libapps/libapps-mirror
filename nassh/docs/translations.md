@@ -32,10 +32,11 @@ Translations are periodically & automatically exported internally using the
 [XTB] (XML Translation Bundle) format under the [transconsole/xtb] tree.
 Developers do not need to trigger this flow.
 
-Finally, the [XTB] files are converted back into [messages.json] before being
-merged back into this repository.
-This step is currently run manually by Google developers, although see the
-[Automatic Updates] section below for more info.
+Finally, the [XTB] files are periodically & automatically converted back into
+[messages.json] files via [//security/nassh/translations/] and copied back into
+this repository (using [copybara]).
+CLs will be generated that developers have to manually approve, but everything
+else is automatic.
 
 Sometimes, usually when new messages are added, translators will ask for
 clarification and [file localization queries].
@@ -51,31 +52,27 @@ the right translations at runtime.
 
 ## Updating Translations {#updating-translations}
 
+Translation updates are automated via [copybara] (configured in `copy.bara.sky`
+under [hterm_messages]).
+It runs daily to build the [messages.json] files via
+[//security/nassh/translations/] (which strips untranslated strings) and uploads
+Gerrit CLs to this repository for developers to review & submit.
+
+For Googlers managing the translation pipeline:
+
 *   Check on the current status of translations by looking at [tc/nassh].
     *   The [View Translation Percentage] page gives an overview.
-    *   We don't need 100% coverage before refreshing/importing messages as our
-        [import-translations] helper handles that.
-*   Go into [//security/nassh/translations/].
-*   Make sure the locale list in `BUILD` is up to date.
-*   Run `blaze build msg_roundtrip_test` to verify the entire cycle.
-    *   This generates the [en.xmb] from the [hterm_messages].
-    *   It also generates the translated [messages.json] files.
-*   In the root of the client, the new [messages.json] files will be under
-    `blaze-bin/security/nassh/translations/messages_fs/_locales/`.
-*   Use the [import-translations] to import:
-    `.../nassh/bin/import-translations .../google3/blaze-bin/security/nassh/translations/messages_fs/_locales/`
-*   Upload & land the CL in our git repository.
+    *   We don't need 100% coverage before refreshing/importing messages as
+        `export.py` in [//security/nassh/translations/] filters out untranslated
+        strings automatically.
+*   When adding or removing supported locales, update the locale list in `BUILD`
+    under [//security/nassh/translations/] to match [tc/nassh].
+*   Run `blaze test //security/nassh/translations:all` to verify the full cycle
+    (including `msg_roundtrip_test` and `export_test`).
+    *   This generates [en.xmb] from [hterm_messages], builds the translated
+        [messages.json] files, and runs the export filtering tests.
 
-See the [TC](http://tc/) page for more details.
-
-### Automatic Updates {#automatic-updates}
-
-Our official build/release pipeline will automatically dump the latest
-translations and integrate them into the releases.
-Unfortunately, this means the official releases will always be up-to-date, but
-not the open source code or releases.
-This impacts our integration into CrOS with the crosh and Terminal projects.
-So [periodic manual exports][Updating Translations] are still required.
+See the [Translation Console] page for more details.
 
 ## FAQ
 
@@ -104,17 +101,13 @@ For Googlers, at this point the process is:
     *   Include the original report (bug or forums) if available.
 
 
-[Automatic Updates]: #automatic-updates
-[Updating Translations]: #updating-translations
-
 [new-bug]: https://hterm.org/x/ssh/newbug
 [Chrome i18n]: https://developer.chrome.com/extensions/i18n
-[copybara]: http://go/copybara
+[copybara]: https://github.com/google/copybara
 [hterm_messages]: http://source/piper///depot/google3/third_party/javascript/hterm_messages/
 [en/messages.json]: ../_locales/en/messages.json
 [en.xmb]: http://source/piper///depot/google3/googledata/transconsole/xtb/nassh/en.xmb
 [file localization queries]: http://b/issues?q=componentid:425688%20status:open%201522709
-[import-translations]: ../bin/import-translations
 [lib.MessageManager.processI18nAttribute]: /libdot/js/lib_message_manager.js
 [messages.json]: https://developer.chrome.com/extensions/i18n-messages
 [messages list]: http://tc/btviewer/searchresult?ProjectsSelected=nassh
