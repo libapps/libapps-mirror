@@ -95,7 +95,8 @@ def src_configure(metadata):
 
 def src_compile(_metadata):
     """Compile the source."""
-    ssh_client.emake("build_libs")
+    env = {**os.environ, "SOURCE_DATE_EPOCH": "1308139200"}
+    ssh_client.emake("build_libs", env=env)
 
 
 def src_install(metadata):
