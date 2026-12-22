@@ -11,9 +11,9 @@
   "plugin": {
     "crosh": true,
     "hashes": {
-      "sha256": "c89d8f185031a6649adc28411b912dbf3ca8392684fdfc115addbf477cc4719b"
+      "sha256": "23c38bc1d4ee872629b725303d94935e2ee18e93c9826e9ec1f2eff375768ca8"
     },
-    "size": "1837256",
-    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/releases/0.82.tar.xz"
+    "size": "1843560",
+    "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/releases/0.83.tar.xz"
   }
 }
