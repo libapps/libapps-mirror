@@ -5,6 +5,7 @@
     "hashes": {
       "sha256": "d6dc5eaf459abd058cd3aef1e25963fde893f9d87f5f55f340431697ce4b3506"
     },
+    "kokoro": true,
     "size": "620240",
     "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/fonts-d6dc5eaf459abd058cd3aef1e25963fde893f9d87f5f55f340431697ce4b3506.tar.xz"
   },
@@ -13,6 +14,7 @@
     "hashes": {
       "sha256": "23c38bc1d4ee872629b725303d94935e2ee18e93c9826e9ec1f2eff375768ca8"
     },
+    "kokoro": true,
     "size": "1843560",
     "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/releases/0.83.tar.xz"
   }

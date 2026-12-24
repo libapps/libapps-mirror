@@ -4,6 +4,7 @@
     "hashes": {
       "sha256": "c2ec49284f6a5288b686dc950d1b3342b8881a3e640db0ed5b5e0d2de7cd2724"
     },
+    "kokoro": true,
     "size": "93034736",
     "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/google-chrome-stable_108.0.5359.71-1_amd64.deb"
   },
@@ -11,6 +12,7 @@
     "hashes": {
       "sha256": "889266a51681d55bd4b9e02c9a104fa6ee22ecdfa7e8253532e5ea47e2e4cb4a"
     },
+    "kokoro": true,
     "size": "3899440",
     "url": "https://storage.googleapis.com/chromium-clang-format/79a7b4e5336339c17b828de10d80611ff0f85961"
   },
@@ -19,6 +21,7 @@
     "hashes": {
       "sha256": "17abfaa0adf2423b4498a546f9ed290adec36915c15fea362219d82f5438415e"
     },
+    "kokoro": true,
     "size": "60281298",
     "url": "https://storage.googleapis.com/chromium-nodejs/4ed1feeeaab164c5be794cc58f6ba87a50e8718a"
   },
@@ -34,6 +37,7 @@
     "hashes": {
       "sha256": "0c0e02b2c812bc2ccff958320153723f35c83db414015fbed4f4aacb4a16a309"
     },
+    "kokoro": true,
     "size": "42567096",
     "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/node_modules-0c0e02b2c812bc2ccff958320153723f35c83db414015fbed4f4aacb4a16a309.tar.xz"
   },

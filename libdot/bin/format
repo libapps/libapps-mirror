@@ -160,6 +160,7 @@ def main(
         ".concat",
         ".css",
         ".el",
+        ".gcl",
         ".md",
         ".sh",
         ".svg",

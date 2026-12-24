@@ -1,0 +1,10 @@
+// Copyright 2026 The ChromiumOS Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+// Generated from fetch.json via libdot/bin/jsonlint --fix.  Do not edit.
+
+gfile_resources = [
+  '/bigstore/chromeos-localmirror/secureshell/distfiles/fonts-d6dc5eaf459abd058cd3aef1e25963fde893f9d87f5f55f340431697ce4b3506.tar.xz',
+  '/bigstore/chromeos-localmirror/secureshell/releases/0.83.tar.xz',
+]

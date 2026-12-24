@@ -4,6 +4,7 @@
     "hashes": {
       "sha256": "7c3bc16599c8274a04d34a504fe4be2047884f900e0e2da2f6fb9cd667183be4"
     },
+    "kokoro": true,
     "size": "106809634",
     "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/binaryen-version_125-x86_64-linux.tar.gz"
   },
@@ -11,6 +12,7 @@
     "hashes": {
       "sha256": "2b4e58e4a1b191a662a13c99d55a8d4c8e58f44777fa62f933a68c0961b593f8"
     },
+    "kokoro": true,
     "size": "58538",
     "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/gnuconfig-20190804.tar.bz2"
   },
@@ -18,6 +20,7 @@
     "hashes": {
       "sha256": "838b907594baaff1cd767e95466a7745998ae64bc74be038dccc62e2de2e4247"
     },
+    "kokoro": true,
     "size": "1301058",
     "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/ldns-1.8.4.tar.gz"
   },
@@ -32,6 +35,7 @@
     "hashes": {
       "sha256": "8bf0d570f01e70a6e124884088870cbed7537f36328d512909eb10cd53179d9c"
     },
+    "kokoro": true,
     "size": "697150",
     "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/mandoc-1.14.6.tar.gz"
   },
@@ -39,6 +43,7 @@
     "hashes": {
       "sha256": "d93ec9b2b0a012f59c4b8d5902b8a70b45db01e32c7c1ef7e5acd84ecebbb95f"
     },
+    "kokoro": true,
     "size": "399624",
     "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/mosh-1.4.0.tar.gz"
   },
@@ -46,6 +51,7 @@
     "hashes": {
       "sha256": "aa057eeeb4a14d470101eff4597d5833dcef5965331be3528c08d99cebaa0d17"
     },
+    "kokoro": true,
     "size": "3365395",
     "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/ncurses-6.1.tar.gz"
   },
@@ -95,6 +101,7 @@
     "hashes": {
       "sha256": "9ae44872090cf2f06b3cf9ff147e7f16f309671340763ed2f99248398ae29d5b"
     },
+    "kokoro": true,
     "size": "2355372",
     "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-10.6p2.tar.gz"
   },
@@ -158,6 +165,7 @@
     "hashes": {
       "sha256": "c3e6e4da1621762c850d03b47eed1e48dff4cc9608ddeb547202a234df8ed7ae"
     },
+    "kokoro": true,
     "size": "1786328",
     "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssh-8.6p1.tar.gz"
   },
@@ -256,6 +264,7 @@
     "hashes": {
       "sha256": "cf3098950cb4d853ad95c0841f1f9c6d3dc102dccfcacd521d93925208b76ac8"
     },
+    "kokoro": true,
     "size": "9893384",
     "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/openssl-1.1.1w.tar.gz"
   },
@@ -263,6 +272,7 @@
     "hashes": {
       "sha256": "e51cc8fc496f893e2a48beb417730ab6cbcb251142ad8b2cd1951faa5c76fe3d"
     },
+    "kokoro": true,
     "size": "4855826",
     "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/protobuf-cpp-3.20.3.tar.gz"
   },
@@ -270,6 +280,7 @@
     "hashes": {
       "sha256": "cfc675dc9b663d9adc8c75d982c1ba29f661448a2e026a67e71fe3f76a3e09f3"
     },
+    "kokoro": true,
     "size": "4874635",
     "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/wabt-1.0.37-ubuntu-20.04.tar.gz"
   },
@@ -277,6 +288,7 @@
     "hashes": {
       "sha256": "0ba8b5bfaeb2adf3f29bab5841d76cf5318ab8e1642ea195f88baba1abd47bce"
     },
+    "kokoro": true,
     "size": "193563606",
     "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/wasi-sdk-33.0-x86_64-linux.tar.gz"
   },
@@ -298,6 +310,7 @@
     "hashes": {
       "sha256": "d7a0654783a4da529d1bb793b7ad9c3318020af77667bcae35f95d0e42a792f3"
     },
+    "kokoro": true,
     "size": "1320064",
     "url": "https://storage.googleapis.com/chromeos-localmirror/secureshell/distfiles/zlib-1.3.2.tar.xz"
   }

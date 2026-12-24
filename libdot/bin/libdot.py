@@ -292,6 +292,9 @@ class Artifact:
     # Whether the artifact is used in CrOS for crosh/Terminal.
     crosh: bool = False
 
+    # Whether the artifact is pre-fetched by Kokoro via gfile_resources.
+    kokoro: bool = False
+
     @classmethod
     def from_dict(cls, spec: dict) -> "Artifact":
         """Convert a dict into the object."""
@@ -301,6 +304,7 @@ class Artifact:
             hashes=spec["hashes"].copy(),
             base64=spec.get("base64", False),
             crosh=spec.get("crosh", False),
+            kokoro=spec.get("kokoro", False),
         )
 
     def asdict(self) -> dict:
@@ -314,6 +318,8 @@ class Artifact:
             ret["base64"] = True
         if self.crosh:
             ret["crosh"] = True
+        if self.kokoro:
+            ret["kokoro"] = True
         return ret
 
 

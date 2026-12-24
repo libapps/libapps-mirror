@@ -1,0 +1,21 @@
+// Copyright 2026 The ChromiumOS Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+// Generated from fetch.json via libdot/bin/jsonlint --fix.  Do not edit.
+
+gfile_resources = [
+  '/bigstore/chromeos-localmirror/secureshell/distfiles/binaryen-version_125-x86_64-linux.tar.gz',
+  '/bigstore/chromeos-localmirror/secureshell/distfiles/gnuconfig-20190804.tar.bz2',
+  '/bigstore/chromeos-localmirror/secureshell/distfiles/ldns-1.8.4.tar.gz',
+  '/bigstore/chromeos-localmirror/secureshell/distfiles/mandoc-1.14.6.tar.gz',
+  '/bigstore/chromeos-localmirror/secureshell/distfiles/mosh-1.4.0.tar.gz',
+  '/bigstore/chromeos-localmirror/secureshell/distfiles/ncurses-6.1.tar.gz',
+  '/bigstore/chromeos-localmirror/secureshell/distfiles/openssh-10.6p2.tar.gz',
+  '/bigstore/chromeos-localmirror/secureshell/distfiles/openssh-8.6p1.tar.gz',
+  '/bigstore/chromeos-localmirror/secureshell/distfiles/openssl-1.1.1w.tar.gz',
+  '/bigstore/chromeos-localmirror/secureshell/distfiles/protobuf-cpp-3.20.3.tar.gz',
+  '/bigstore/chromeos-localmirror/secureshell/distfiles/wabt-1.0.37-ubuntu-20.04.tar.gz',
+  '/bigstore/chromeos-localmirror/secureshell/distfiles/wasi-sdk-33.0-x86_64-linux.tar.gz',
+  '/bigstore/chromeos-localmirror/secureshell/distfiles/zlib-1.3.2.tar.xz',
+]

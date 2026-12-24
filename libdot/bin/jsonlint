@@ -15,6 +15,19 @@ import sys
 import libdot
 
 
+_GCS_URL_PREFIX = "https://storage.googleapis.com/"
+
+_FETCH_GCL_HEADER = """\
+// Copyright 2026 The ChromiumOS Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+// Generated from fetch.json via libdot/bin/jsonlint --fix.  Do not edit.
+
+gfile_resources = [
+"""
+
+
 def filter_known_files(paths: list[Path]) -> list[Path]:
     """Figure out what files this linter supports."""
     ret = []
@@ -91,6 +104,50 @@ def check_messages(path: Path, fix: bool = False) -> bool:
     return check_common(path, old_data, new_data, fix=fix)
 
 
+def check_fetch(path: Path, fix: bool = False) -> bool:
+    """Check style on a fetch.json file and its sibling fetch.gcl file."""
+    with open(path, "r", encoding="utf-8") as fp:
+        old_data = fp.read()
+
+    try:
+        manifest = libdot.ArtifactManifest.from_dict(json.loads(old_data))
+    except json.decoder.JSONDecodeError as e:
+        logging.error("%s: %s", path, e)
+        return False
+
+    ret = check_common(path, old_data, manifest.toJSON().rstrip("\n"), fix=fix)
+
+    resources = []
+    for key, artifact in sorted(manifest.files.items()):
+        if not artifact.kokoro:
+            continue
+        if not artifact.url.startswith(_GCS_URL_PREFIX):
+            logging.error(
+                "%s: %s: kokoro artifact must use GCS URL: %s",
+                path,
+                key,
+                artifact.url,
+            )
+            return False
+        gcs_path = artifact.url.removeprefix(_GCS_URL_PREFIX)
+        resources.append(f"/bigstore/{gcs_path}")
+
+    gcl_path = path.with_suffix(".gcl")
+    if resources:
+        if gcl_path.exists():
+            old_gcl = gcl_path.read_text(encoding="utf-8")
+        else:
+            old_gcl = ""
+        entries = "".join(f"  '{x}',\n" for x in resources)
+        new_gcl = f"{_FETCH_GCL_HEADER}{entries}]"
+        ret &= check_common(gcl_path, old_gcl, new_gcl, fix=fix)
+    elif gcl_path.exists():
+        logging.error("%s: unexpected file with no kokoro artifacts", gcl_path)
+        ret = False
+
+    return ret
+
+
 def check_package(path: Path, fix: bool = False) -> bool:
     """Check style on a package.json file."""
     with open(path, "r", encoding="utf-8") as fp:
@@ -115,6 +172,8 @@ def check_files(paths: list[Path], fix: bool = False) -> bool:
             ret &= check_messages(path, fix=fix)
         elif path.name == "package.json":
             ret &= check_package(path, fix=fix)
+        elif path.name == "fetch.json":
+            ret &= check_fetch(path, fix=fix)
         else:
             ret &= check_generic(path, fix=fix)
     return ret
